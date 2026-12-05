@@ -19,18 +19,18 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--navy);font-weig
 button,input,select,textarea{font:inherit;color:inherit}
 .band{background:var(--navy2);color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 24px}
 header{background:#fff;border-bottom:1px solid var(--line)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 28px}
 .top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 0 0}
 .top h1{font-size:26px;flex:1 1 auto}
 .top h1 small{display:block;font:14px "Segoe UI",system-ui,sans-serif;color:var(--slate);font-weight:400;margin-top:2px}
 /* quién soy */
-.mechip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 16px 5px 5px;cursor:pointer;text-align:left}
+.mechip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 16px 6px 6px;cursor:pointer;text-align:left;line-height:1.25}
 .mechip:hover{border-color:var(--blue)}
 .mechip .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--navy);font-size:14px;flex:none}
 .mechip b{display:block;color:var(--navy);font-size:15px;line-height:1.2}
 .mechip small{display:block;color:var(--slate);font-size:12px}
-.mechip.empty{background:var(--amber);border-color:var(--amber);color:#fff;padding:10px 20px;font-weight:700;font-size:15px;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,123,30,.45)}50%{box-shadow:0 0 0 8px rgba(217,123,30,0)}}
+.mechip.anon .av{background:var(--bg);border:1px solid var(--line);font-size:16px}
+.mechip.anon small{color:var(--blue)}
 .pickbg{position:fixed;inset:0;background:rgba(10,38,71,.55);display:grid;place-items:center;z-index:50;padding:16px}
 .pickbox{background:#fff;border-radius:16px;padding:26px;max-width:720px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .pickbox h2{font-size:26px}
@@ -49,7 +49,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 nav.tabs{display:flex;gap:4px;margin-top:14px}
 nav.tabs button{border:0;background:none;padding:10px 16px;cursor:pointer;color:var(--slate);font-weight:600;border-bottom:3px solid transparent}
 nav.tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--amber)}
-main{padding:24px 0 48px}
+main.wrap{padding-top:28px;padding-bottom:48px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
 .card + .card{margin-top:18px}
 .lead{color:var(--slate);margin:4px 0 0}
@@ -62,7 +62,7 @@ main{padding:24px 0 48px}
 .btn.link{border:0;background:none;padding:4px 6px;color:var(--blue)}
 .btn.danger{color:var(--red)}
 .btn:disabled{opacity:.5;cursor:default}
-.weekbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.weekbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
 .weekbar .lbl{font-weight:700;color:var(--navy);min-width:220px;text-align:center}
 .status{font-size:13px;color:var(--slate);margin-left:auto}
 .status.ok{color:var(--green)} .status.err{color:var(--red)}
@@ -70,16 +70,17 @@ main{padding:24px 0 48px}
 .notice{background:var(--cream);border-left:4px solid var(--amber);padding:10px 14px;border-radius:6px;font-size:14px}
 /* grids */
 .gridwrap{overflow-x:auto}
-table.grid{border-collapse:separate;border-spacing:3px;user-select:none;-webkit-user-select:none;touch-action:none}
-table.grid th{font-size:12px;font-weight:600;color:var(--slate);padding:2px 4px;white-space:nowrap}
-table.grid th.day{min-width:84px}
-table.grid th.day b{display:block;color:var(--navy);font-size:13px}
-table.grid td{height:28px;min-width:84px;border-radius:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:center;font-size:12px;font-weight:600}
+table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;user-select:none;-webkit-user-select:none;touch-action:none;min-width:620px}
+table.grid th{font-size:13px;font-weight:600;color:var(--slate);padding:2px 4px;white-space:nowrap}
+table.grid th:first-child{width:58px;text-align:right;padding-right:8px}
+table.grid th.day{padding-bottom:6px}
+table.grid th.day b{display:block;color:var(--navy);font-size:15px}
+table.grid td{height:34px;border-radius:7px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:center;font-size:14px;font-weight:700}
 table.grid td.free{background:#E3F1E4;border-color:#B5D8B7;color:var(--green)}
 table.grid td.free::after{content:"✓"}
 table.grid td.off{background:#E8731A;border-color:#C85F0F;color:#fff;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.18) 6px 12px)}
-table.grid td.off::after{content:"✕ Ocupado";font-size:11px;letter-spacing:.02em}
-#myGrid td{min-width:92px}
+table.grid td.off::after{content:"✕ Ocupado";font-size:12px;letter-spacing:.02em}
+#myGrid td{font-size:13px}
 .mylegend{display:flex;gap:16px;font-size:13px;color:var(--slate);margin:4px 0 10px;flex-wrap:wrap}
 .mylegend span{display:inline-flex;align-items:center;gap:6px}
 .mylegend i{display:inline-block;width:34px;height:18px;border-radius:4px;font-style:normal;font-size:11px;text-align:center;line-height:18px;font-weight:700}
@@ -124,13 +125,15 @@ form.up label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--na
 .doc h3{font-size:17px;line-height:1.35}
 .doc .sum{margin:6px 0 4px;color:var(--ink);white-space:pre-line}
 .doc .meta{margin-bottom:10px}
-.addbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.addbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.addbar h2{font-size:22px}
+.addbar .btn{padding:10px 18px}
 input[type=text],input[type=search],input[type=url],input[type=date],textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
 textarea{resize:vertical;min-height:64px}
 input[type=file]{font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:6px;background:#fff;width:100%}
 input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--cream);color:var(--navy);font-weight:600;border-radius:6px;padding:5px 12px;margin-right:10px;cursor:pointer}
 @media (max-width:700px){form.up{grid-template-columns:1fr}}
-.docs{display:grid;gap:14px;margin-top:16px}
+.docs{display:grid;gap:16px;margin-top:16px}
 .doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-left:5px solid var(--blue)}
 .doc h3{font-size:18px}
 .doc .meta{font-size:12px;color:var(--slate);margin-top:2px}
@@ -143,7 +146,8 @@ input[type=file]::file-selector-button{border:1px solid var(--line);background:v
 .comform{display:flex;gap:8px}
 .comform input{flex:1}
 .empty{color:var(--slate);text-align:center;padding:28px}
-.toolbar{display:flex;gap:10px;align-items:center;margin-top:18px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-top:22px}
+.toolbar input{padding:10px 12px}
 .toolbar input{max-width:340px}
 footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
 [hidden]{display:none!important}
@@ -337,14 +341,15 @@ const cityOf = tz => ZONES.find(z => z.tz === tz).city;
 const nowIn = tz => new Intl.DateTimeFormat("es", {timeZone: tz, hour: "numeric", minute: "2-digit"}).format(Date.now());
 function renderMeChip(){
   const c = $("#meChip"); const t = TEAM.find(x => x.n === me);
-  if (!t){ c.className = "mechip empty"; c.innerHTML = "👤 Elige quién eres"; return; }
+  if (!t){ c.className = "mechip anon"; c.innerHTML = `<span class="av">👤</span><span><b>Vista general</b><small>Elegir mi nombre</small></span>`; return; }
   c.className = "mechip";
   c.innerHTML = `<span class="av">${initials(t.n)}</span><span><b>${esc(t.n)}</b><small>${cityOf(t.tz)} · ${nowIn(t.tz)} · cambiar</small></span>`;
 }
 function openPick(){
   $("#pickGrid").innerHTML = TEAM.map(t => `<button type="button" data-n="${esc(t.n)}" class="${t.n === me ? "cur" : ""}">
     <span class="av">${initials(t.n)}</span><span><b>${esc(t.n)}</b><small>${t.pais} · son las ${nowIn(t.tz)}</small></span></button>`).join("");
-  $("#pickClose").textContent = me ? "Cancelar" : "Solo quiero mirar";
+  $("#pickClose").textContent = me ? "Volver a la vista general" : "Cancelar";
+  $("#pickClose").dataset.general = me ? "1" : "";
   $("#pick").hidden = false; $("#pickGrid button").focus();
 }
 function setMe(n){
@@ -356,12 +361,14 @@ function setMe(n){
 }
 $("#meChip").onclick = openPick;
 $("#pickGrid").onclick = e => { const b = e.target.closest("button[data-n]"); if (!b) return; $("#pick").hidden = true; setMe(b.dataset.n); };
-$("#pickClose").onclick = () => { $("#pick").hidden = true; localStorage.setItem("equipo-dual:seen", "1"); };
-$("#pick").onclick = e => { if (e.target.id === "pick") $("#pickClose").click(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#pick").hidden) $("#pickClose").click(); });
+$("#pickClose").onclick = () => {
+  $("#pick").hidden = true;
+  if ($("#pickClose").dataset.general){ localStorage.removeItem("equipo-dual:me"); me = ""; mine = new Set(); renderMeChip(); renderAll(); }
+};
+$("#pick").onclick = e => { if (e.target.id === "pick") $("#pick").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#pick").hidden = true; });
 document.addEventListener("click", e => { if (e.target.closest("[data-open-pick]")) openPick(); });
 renderMeChip();
-if (!me && !localStorage.getItem("equipo-dual:seen")) openPick();
 const tzSel = $("#viewTz");
 for (const z of ZONES) tzSel.add(new Option(z.city + " (" + z.pais + ")", z.tz));
 tzSel.value = viewTz;
