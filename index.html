@@ -428,14 +428,35 @@ $("#wToday").onclick = () => { week = mondayOf(viewTz); loadWeek(); };
 
 function status(msg, cls=""){ const s = $("#saveSt"); s.textContent = msg; s.className = "status " + cls; }
 
+let inherited = {};   // persona -> semana de la que se repite su disponibilidad
+// traslada las horas ocupadas de otra semana a la actual, manteniendo día y hora local de la persona
+function shiftWeek(bloqueos, fromKey, persona){
+  const tz = TEAM.find(t => t.n === persona)?.tz || "UTC";
+  const from = fromKey.split("-").map(Number); const out = new Set();
+  for (const eh of bloqueos){
+    const l = localOf(eh, tz);
+    const di = Math.round((Date.UTC(l.y, l.m-1, l.d) - Date.UTC(from[0], from[1]-1, from[2])) / 864e5);
+    out.add(utcHour(addDays(week, di), l.h, tz));
+  }
+  return out;
+}
 async function loadWeek(){
   $("#wLbl").textContent = "Semana del " + dm(week) + " al " + dm(addDays(week, 5)) + " " + week[0];
-  rows = {}; mine = new Set(); selCell = null;
+  rows = {}; mine = new Set(); selCell = null; inherited = {};
   if (sb){
     status("Cargando…");
-    const { data, error } = await sb.from("disponibilidad").select("persona,bloqueos").eq("semana", weekKey());
+    // la última semana marcada por cada persona (esta o una anterior): si no marcó esta, se repite la anterior
+    const { data, error } = await sb.from("disponibilidad").select("persona,semana,bloqueos").lte("semana", weekKey()).order("semana", {ascending: false});
     if (error){ status("No se pudo cargar: " + error.message, "err"); }
-    else { for (const r of data) rows[r.persona] = new Set(r.bloqueos); status(""); }
+    else {
+      inherited = {};
+      for (const r of data){
+        if (rows[r.persona]) continue;
+        if (r.semana === weekKey()){ rows[r.persona] = new Set(r.bloqueos); continue; }
+        rows[r.persona] = shiftWeek(r.bloqueos, r.semana, r.persona); inherited[r.persona] = r.semana;
+      }
+      status("");
+    }
   }
   mine = new Set(rows[me] || []);
   renderAll();
@@ -500,7 +521,7 @@ function renderCal(){
     cb.className = "confirm " + (ok ? "done" : "todo");
     const nb = [...mine].filter(h => c.has(h) || cols.some(x => x.includes(h))).length;
     cb.innerHTML = ok
-      ? `✓ Tu semana está confirmada · ${nb ? `${nb} ${nb === 1 ? "hora ocupada" : "horas ocupadas"}` : "libre en toda la franja"}`
+      ? (inherited[me] ? `↻ Esta semana repite lo que marcaste la semana del ${dm(inherited[me].split("-").map(Number))}. Si algo cambia, toca las horas y quedará guardado para esta semana. · ` : `✓ Tu semana está confirmada · `) + `${nb ? `${nb} ${nb === 1 ? "hora ocupada" : "horas ocupadas"}` : "libre en toda la franja"}`
       : `Aún no confirmas esta semana. Marca en naranja lo que tengas ocupado, o si puedes en toda la franja pulsa <button class="btn pri" id="confirmBtn" type="button">Confirmar: estoy libre</button>`;
   }
   const pend = pendingNames();
@@ -548,7 +569,7 @@ cal.addEventListener("pointercancel", endPaint);
 
 let saveT = null;
 function changed(){
-  rows[me] = new Set(mine);   // cualquier cambio confirma la semana
+  rows[me] = new Set(mine); delete inherited[me];   // cualquier cambio confirma la semana
   renderAll();
   clearTimeout(saveT); status("Guardando…"); saveT = setTimeout(save, 600);
 }
@@ -615,8 +636,9 @@ function renderBest(){
 }
 function renderAnswered(){
   $("#answered").innerHTML = '<span class="hint" style="margin-right:4px">Confirmaron:</span>' + TEAM.map(t => {
-    const ok = !!rows[t.n];
-    return `<span class="chip ${ok ? "ok" : ""}">${ok ? "✓ " : "⏳ "}${esc(t.n)}</span>`;
+    const ok = !!rows[t.n], rep = inherited[t.n];
+    const from = rep ? dm(rep.split("-").map(Number)) : "";
+    return `<span class="chip ${ok ? "ok" : ""}" title="${rep ? "Repite lo marcado la semana del " + from : ""}">${ok ? (rep ? "↻ " : "✓ ") : "⏳ "}${esc(t.n)}${rep ? ` <small style="opacity:.75">(como sem. ${from})</small>` : ""}</span>`;
   }).join("");
 }
 function renderAll(){ renderCal(); renderBest(); renderAnswered(); }
