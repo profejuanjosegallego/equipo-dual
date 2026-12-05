@@ -205,7 +205,21 @@ table.cal td.na{background:none;border:0;cursor:default}
 .tzpick{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--slate);font-weight:600}
 /* el calendario deja desplazar la página con el dedo; solo al marcar se captura el gesto */
 table.grid.cal{touch-action:pan-x pan-y pinch-zoom}
-table.grid.cal.editing{touch-action:none}
+table.cal td.pend{box-shadow:0 0 0 3px var(--amber) inset;filter:brightness(1.08)}
+.askbox{max-width:520px}
+.askbox h2{font-size:22px;margin:0 0 10px}
+.askchg{font-size:15px;margin:0 0 10px}
+.st{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:14px}
+.st.ok{background:#E3F1E4;color:var(--green);border:1px solid #B5D8B7}
+.st.no{background:#E8731A;color:#fff}
+.asklist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;max-height:40vh;overflow:auto}
+.asklist li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.asklist li b{display:block;color:var(--navy)}
+.asklist .zones{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--slate)}
+.asklist .more{color:var(--slate);border-style:dashed}
+.askbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.askbtns .btn{padding:10px 18px;font-size:15px}
+@media (max-width:760px){ .pickbg{place-items:end center;padding:0} .askbox{border-radius:16px 16px 0 0;padding:20px} .askbtns .btn{flex:1} }
 /* celular y tableta */
 @media (max-width:760px){
   .wrap{padding:0 12px}
@@ -271,6 +285,15 @@ table.grid.cal.editing{touch-action:none}
   <div class="whobar">
     <div class="whohead"><b>¿Quién eres?</b> <span id="whoHint"></span></div>
     <div class="wchips" id="whoChips"></div>
+  </div>
+
+  <!-- confirmación de cambio de disponibilidad -->
+  <div class="pickbg" id="ask" hidden>
+    <div class="pickbox askbox" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+      <h2 id="askTitle"></h2>
+      <div id="askBody"></div>
+      <div class="askbtns"><button class="btn" id="askNo" type="button">Cancelar</button><button class="btn pri" id="askYes" type="button"></button></div>
+    </div>
   </div>
 
   <!-- AGENDA -->
@@ -560,12 +583,11 @@ function renderCal(){
     html += "</tr>";
   }
   $("#cal").innerHTML = html + "</tbody>";
-  $("#cal").classList.toggle("editing", !!me);   // solo al marcar se bloquea el desplazamiento con el dedo
 
   // ayuda y herramientas
   $("#calTools").hidden = !me;
   $("#calHelp").innerHTML = me
-    ? `Estás marcando como <b>${esc(me)}</b>. Toca o arrastra las horas en que <b>no puedes</b>: quedan en <b style="color:#C85F0F">naranja</b>. Toca otra vez para liberarlas. Se guarda solo y vale también para las semanas siguientes. El número es cuántos del equipo pueden.`
+    ? `Estás marcando como <b>${esc(me)}</b>. Toca una hora (en computador también puedes arrastrar sobre varias) y confirma el cambio: <b style="color:#C85F0F">naranja</b> = no puedes, verde = disponible. Vale también para las semanas siguientes. El número es cuántos del equipo pueden.`
     : `Cada casilla dice cuántas personas del equipo pueden a esa hora (la franja va de las 6:00 de México a las 23:00 de Madrid). Viene cargado con lo acordado en el chat del equipo. Toca una casilla para ver quiénes. <b>Si algo te cambia, toca tu nombre arriba y marca en naranja lo que no puedas.</b>`;
   $("#legend").innerHTML = "Personas disponibles: " + TEAM.map((t, i) => i + 1).map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") +
     ' &nbsp;<span class="sw" style="background:#fff;outline:3px solid var(--navy);outline-offset:-3px"></span> todo el equipo' +
@@ -583,28 +605,60 @@ function renderDetail(c = counts()){
     (busy.length ? ` · <span style="color:#C85F0F">✕ Ocupados: ${busy.map(esc).join(", ")}</span>` : "") ;
 }
 
-// tocar / arrastrar: con nombre marca ocupado; sin nombre solo muestra quiénes
-let paint = null, moved = false;
+// tocar (y en computador arrastrar) elige casillas; el cambio solo se aplica tras confirmar en la ventana
+// en el celular, deslizar el dedo solo desplaza la página: nunca cambia la disponibilidad
+let drag = null;        // {paint, cells:Set(td), x, y, touch}
+let pending = null;     // {paint, hours:[...]} esperando confirmación
 const cal = $("#cal");
 function cellAt(e){ const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("td[data-h]"); return el && cal.contains(el) ? el : null; }
-function applyCell(td){
-  const eh = +td.dataset.h;
-  if (paint) mine.add(eh); else mine.delete(eh);
-  td.classList.toggle("mbusy", paint);
-  td.style.cssText = paint ? "" : shade(+td.querySelector("b").textContent);
-  td.querySelector("em")?.remove(); if (paint) td.insertAdjacentHTML("beforeend", "<em>✕ Ocupado</em>");
-}
+function clearDrag(){ if (drag) drag.cells.forEach(td => td.classList.remove("pend")); drag = null; }
 cal.addEventListener("pointerdown", e => {
   const td = cellAt(e); if (!td) return;
   selCell = +td.dataset.h;
   if (!me){ renderCal(); return; }
-  e.preventDefault(); moved = false; paint = !td.classList.contains("mbusy"); applyCell(td);
-  cal.setPointerCapture(e.pointerId);
+  const touch = e.pointerType !== "mouse";
+  drag = { paint: !td.classList.contains("mbusy"), cells: new Set([td]), x: e.clientX, y: e.clientY, touch, start: td };
+  td.classList.add("pend");
+  if (!touch){ e.preventDefault(); cal.setPointerCapture(e.pointerId); }
 });
-cal.addEventListener("pointermove", e => { if (paint === null) return; const td = cellAt(e); if (td && td.classList.contains("mbusy") !== paint){ moved = true; applyCell(td); } });
-const endPaint = () => { if (paint === null) return; paint = null; changed(); };
-cal.addEventListener("pointerup", endPaint);
-cal.addEventListener("pointercancel", endPaint);
+cal.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (drag.touch){ if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) clearDrag(); return; }   // está desplazando
+  const td = cellAt(e);
+  if (td && !drag.cells.has(td) && td.classList.contains("mbusy") !== drag.paint){ drag.cells.add(td); td.classList.add("pend"); }
+});
+cal.addEventListener("pointerup", e => {
+  if (!drag) return;
+  if (drag.touch && cellAt(e) !== drag.start){ clearDrag(); return; }
+  const hours = [...drag.cells].map(td => +td.dataset.h).sort((a,b) => a-b);
+  openAsk({ paint: drag.paint, hours });
+});
+cal.addEventListener("pointercancel", clearDrag);
+
+function openAsk(p){
+  pending = p;
+  const n = p.hours.length;
+  const fmt = eh => { const l = localOf(eh, viewTz); return `<li><b>${dowOf(l)} ${l.d} ${MESES[l.m-1]}, ${l.h}:00–${l.h+1}:00</b> <span class="zones">${zoneLine(eh, eh + 1)}</span></li>`; };
+  $("#askTitle").textContent = "¿Deseas cambiar tu disponibilidad?";
+  $("#askBody").innerHTML =
+    `<p class="askchg">${n === 1 ? "Esta hora" : `Estas ${n} horas`} pasa${n === 1 ? "" : "n"} de ` +
+    (p.paint ? `<span class="st ok">✓ Disponible</span> a <span class="st no">✕ Ocupado</span>` : `<span class="st no">✕ Ocupado</span> a <span class="st ok">✓ Disponible</span>`) + `</p>` +
+    `<ul class="asklist">${p.hours.slice(0, 6).map(fmt).join("")}${n > 6 ? `<li class="more">y ${n - 6} más…</li>` : ""}</ul>` +
+    `<p class="hint">Se guardará como <b>${esc(me)}</b> para esta semana y las siguientes.</p>`;
+  $("#askYes").textContent = p.paint ? "Sí, marcar ocupado" : "Sí, marcar disponible";
+  $("#askYes").className = "btn " + (p.paint ? "amber" : "pri");
+  $("#ask").hidden = false; $("#askYes").focus();
+}
+function closeAsk(apply){
+  $("#ask").hidden = true;
+  if (apply && pending){ for (const h of pending.hours) pending.paint ? mine.add(h) : mine.delete(h); changed(); }
+  else { clearDrag(); }
+  drag = null; pending = null;
+}
+$("#askYes").onclick = () => closeAsk(true);
+$("#askNo").onclick = () => closeAsk(false);
+$("#ask").onclick = e => { if (e.target.id === "ask") closeAsk(false); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#ask").hidden) closeAsk(false); });
 
 let saveT = null;
 function changed(){
