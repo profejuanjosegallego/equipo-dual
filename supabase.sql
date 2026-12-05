@@ -27,6 +27,10 @@ alter table public.documentos add column if not exists enlace  text;
 alter table public.documentos add column if not exists enviado date;
 alter table public.documentos drop constraint if exists documentos_archivo_o_enlace;
 alter table public.documentos add constraint documentos_archivo_o_enlace check (archivo is not null or enlace is not null);
+-- v3: origen del documento: lo entrega el equipo consultor o lo envía COSAC (SEP)
+alter table public.documentos add column if not exists origen text not null default 'equipo';
+alter table public.documentos drop constraint if exists documentos_origen_ok;
+alter table public.documentos add constraint documentos_origen_ok check (origen in ('equipo','cosac'));
 
 create table if not exists public.comentarios (
   id           uuid primary key default gen_random_uuid(),

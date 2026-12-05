@@ -120,6 +120,19 @@ form.up label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--na
 .doc .from{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .doc .from .who{font-weight:700;color:var(--navy);font-size:15px}
 .doc .from .who::before{content:"Enviado por ";font-weight:400;color:var(--slate)}
+.doc.o-eq{border:1px solid #C9D6EA;border-left:7px solid var(--navy);background:#F1F5FB}
+.doc.o-co{border:1px solid #F0D9BD;border-left:7px solid var(--amber);background:#FEF6EC}
+.orig{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;color:#fff}
+.orig.eq{background:var(--navy)} .orig.co{background:var(--amber)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.dot.eq{background:var(--navy)} .dot.co{background:var(--amber)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--slate);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.cur{background:var(--navy);color:#fff}
+.seg button.cur .dot{box-shadow:0 0 0 2px #fff}
+.seg .n{display:inline-block;margin-left:8px;font-size:12px;background:rgba(0,0,0,.08);border-radius:999px;padding:0 8px}
+.seg button.cur .n{background:rgba(255,255,255,.2)}
 .doc .from .when{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--navy)}
 .doc .from .tag{margin:0 0 0 auto;vertical-align:0}
 .doc h3{font-size:17px;line-height:1.35}
@@ -146,7 +159,7 @@ input[type=file]::file-selector-button{border:1px solid var(--line);background:v
 .comform{display:flex;gap:8px}
 .comform input{flex:1}
 .empty{color:var(--slate);text-align:center;padding:28px}
-.toolbar{display:flex;gap:10px;align-items:center;margin-top:22px}
+.toolbar{display:flex;gap:12px;align-items:center;margin-top:22px;flex-wrap:wrap}
 .toolbar input{padding:10px 12px}
 .toolbar input{max-width:340px}
 footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
@@ -261,6 +274,11 @@ table.cal td.na{background:none;border:0;cursor:default}
         <label id="linkBox" hidden>Enlace<input type="url" id="dLink" placeholder="https://…"></label>
         <label>Enviado por<input type="text" id="dAutor" maxlength="120" list="teamList" placeholder="Quién lo envió o presentó"></label>
         <label>Fecha en que se envió<input type="date" id="dFecha"></label>
+        <div class="full kind" role="radiogroup" aria-label="Origen">
+          <span style="font-size:13px;font-weight:600;color:var(--navy)">¿De dónde viene?</span>
+          <label><input type="radio" name="origen" value="equipo" checked> <i class="dot eq"></i>Lo entrega el equipo consultor</label>
+          <label><input type="radio" name="origen" value="cosac"> <i class="dot co"></i>Lo envía COSAC (SEP)</label>
+        </div>
         <label class="full">Resumen: qué contiene y para qué sirve<textarea id="dObj" maxlength="1000" placeholder="Dos o tres frases claras"></textarea></label>
         <datalist id="teamList"></datalist>
         <div class="full row" style="align-items:center">
@@ -270,7 +288,12 @@ table.cal td.na{background:none;border:0;cursor:default}
       </form>
     </div>
     <div class="toolbar">
-      <input type="search" id="dSearch" placeholder="Buscar por nombre, objetivo o autor">
+      <div class="seg" id="dOrigin" role="tablist" aria-label="Origen">
+        <button type="button" data-o="" class="cur">Todos</button>
+        <button type="button" data-o="equipo"><i class="dot eq"></i>Entregados por el equipo consultor</button>
+        <button type="button" data-o="cosac"><i class="dot co"></i>Recibidos de COSAC</button>
+      </div>
+      <input type="search" id="dSearch" placeholder="Buscar por nombre, resumen o autor">
       <span class="hint" id="dCount"></span>
     </div>
     <div class="docs" id="docList"></div>
@@ -620,8 +643,14 @@ async function loadDocs(){
 }
 function renderDocs(){
   const q = $("#dSearch").value.trim().toLowerCase();
-  const list = docs.filter(d => !q || [d.nombre, d.objetivo, d.autor, d.archivo_nombre, d.enlace, kindOf(d).l].join(" ").toLowerCase().includes(q));
+  const list = docs.filter(d => (!origin || d.origen === origin) && (!q || [d.nombre, d.objetivo, d.autor, d.archivo_nombre, d.enlace, kindOf(d).l].join(" ").toLowerCase().includes(q)));
   $("#dCount").textContent = docs.length ? `${list.length} de ${docs.length} documentos` : "";
+  const nEq = docs.filter(d => d.origen === "equipo").length;
+  document.querySelectorAll("#dOrigin button").forEach(b => {
+    const n = b.dataset.o === "equipo" ? nEq : b.dataset.o === "cosac" ? docs.length - nEq : docs.length;
+    b.classList.toggle("cur", b.dataset.o === origin);
+    b.querySelector("span.n")?.remove(); b.insertAdjacentHTML("beforeend", `<span class="n">${n}</span>`);
+  });
   if (!list.length){ $("#docList").innerHTML = `<div class="empty">${docs.length ? "Ningún documento coincide con la búsqueda." : "Aún no hay documentos. Sube el primero."}</div>`; return; }
   $("#docList").innerHTML = list.map(d => {
     const cs = comments[d.id] || []; const open = openComs.has(d.id);
@@ -637,8 +666,9 @@ function renderDocs(){
     }
     const when = d.enviado ? fmtDate(d.enviado + "T12:00:00") : "";
     const src = d.archivo ? [d.archivo_nombre, fmtSize(d.tamano)].filter(Boolean).join(" · ") : hostOf(d.enlace);
-    return `<article class="doc t-${t.k}" data-id="${d.id}">
-      <div class="from"><span class="who">${esc(d.autor || "—")}</span><span class="when">${when || "Sin fecha"}</span><span class="tag ${t.k}">${t.l}</span></div>
+    const eq = d.origen !== "cosac";
+    return `<article class="doc ${eq ? "o-eq" : "o-co"}" data-id="${d.id}">
+      <div class="from"><span class="orig ${eq ? "eq" : "co"}">${eq ? "Entregado por el equipo consultor" : "Recibido de COSAC (SEP)"}</span><span class="who">${esc(d.autor || "—")}</span><span class="when">${when || "Sin fecha"}</span><span class="tag ${t.k}">${t.l}</span></div>
       <h3>${esc(d.nombre)}</h3>
       ${d.objetivo ? `<p class="sum">${esc(d.objetivo)}</p>` : ""}
       ${src ? `<div class="meta">${esc(src)}</div>` : ""}
@@ -657,6 +687,8 @@ function renderDocs(){
   }).join("");
 }
 $("#dSearch").oninput = renderDocs;
+let origin = "";
+$("#dOrigin").onclick = e => { const b = e.target.closest("button"); if (!b) return; origin = b.dataset.o; renderDocs(); };
 $("#docList").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b || b.tagName === "FORM") return;
   const id = b.closest(".doc").dataset.id; const act = b.dataset.act;
@@ -684,7 +716,8 @@ $("#upForm").onsubmit = async e => {
   const st = $("#upSt");
   if (!sb){ st.textContent = "Falta configurar Supabase."; return; }
   if (!me){ st.textContent = "Elige tu nombre arriba antes de agregar."; st.className = "status err"; return; }
-  const row = { nombre: $("#dNombre").value.trim(), objetivo: $("#dObj").value.trim() || null, autor: $("#dAutor").value.trim() || me, enviado: $("#dFecha").value || null };
+  const row = { nombre: $("#dNombre").value.trim(), objetivo: $("#dObj").value.trim() || null, autor: $("#dAutor").value.trim() || me, enviado: $("#dFecha").value || null,
+    origen: document.querySelector("input[name=origen]:checked").value };
   let path = null;
   $("#upBtn").disabled = true; st.className = "status";
   if (isLink()){
