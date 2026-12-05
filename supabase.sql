@@ -21,6 +21,13 @@ create table if not exists public.documentos (
   tamano         bigint
 );
 
+-- v2: también enlaces (videos, páginas), quién lo compartió y cuándo
+alter table public.documentos alter column archivo drop not null;
+alter table public.documentos add column if not exists enlace  text;
+alter table public.documentos add column if not exists enviado date;
+alter table public.documentos drop constraint if exists documentos_archivo_o_enlace;
+alter table public.documentos add constraint documentos_archivo_o_enlace check (archivo is not null or enlace is not null);
+
 create table if not exists public.comentarios (
   id           uuid primary key default gen_random_uuid(),
   documento_id uuid not null references public.documentos(id) on delete cascade,

@@ -1,0 +1,9 @@
+# Documentos del equipo: van a Supabase, nunca al repo público
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+~$*

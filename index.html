@@ -83,7 +83,13 @@ table.heat td.sel{box-shadow:0 0 0 3px var(--amber)}
 form.up{display:grid;gap:12px;grid-template-columns:1fr 1fr}
 form.up .full{grid-column:1/-1}
 form.up label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--navy)}
-input[type=text],input[type=search],textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+.kind{display:flex;gap:18px;flex-wrap:wrap}
+.kind label{display:flex!important;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;padding:2px 7px;margin-right:8px;vertical-align:3px;color:#fff;background:var(--slate)}
+.tag.pdf{background:var(--red)} .tag.word{background:var(--blue)} .tag.video{background:var(--amber)} .tag.web{background:#1E8A7A} .tag.ppt{background:#6C5BA8} .tag.excel{background:var(--green)}
+.doc.t-video{border-left-color:var(--amber)} .doc.t-web{border-left-color:#1E8A7A} .doc.t-pdf{border-left-color:var(--red)} .doc.t-ppt{border-left-color:#6C5BA8}
+.doc .obj{white-space:pre-line}
+input[type=text],input[type=search],input[type=url],input[type=date],textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
 textarea{resize:vertical;min-height:64px}
 input[type=file]{font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:6px;background:#fff;width:100%}
 input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--cream);color:var(--navy);font-weight:600;border-radius:6px;padding:5px 12px;margin-right:10px;cursor:pointer}
@@ -185,12 +191,20 @@ footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
   <!-- DOCUMENTOS -->
   <section id="tab-docs" hidden>
     <div class="card">
-      <h2>Subir un documento</h2>
-      <p class="lead">Comparte lo que presentaste o vas a presentar. Máximo 50 MB por archivo.</p>
+      <h2>Agregar un documento o enlace</h2>
+      <p class="lead">Comparte lo que presentaste, lo que nos enviaron o un video útil. Archivos de hasta 50 MB.</p>
       <form class="up" id="upForm" style="margin-top:14px">
-        <label>Nombre del documento<input type="text" id="dNombre" required maxlength="160" placeholder="Ej.: Hoja de ruta en cifras"></label>
-        <label>Archivo<input type="file" id="dFile" required></label>
-        <label class="full">Objetivo<textarea id="dObj" maxlength="1000" placeholder="¿Para qué sirve este documento? ¿Qué decisión o discusión apoya?"></textarea></label>
+        <div class="full kind" role="radiogroup" aria-label="Tipo">
+          <label><input type="radio" name="kind" value="file" checked> Subir archivo</label>
+          <label><input type="radio" name="kind" value="link"> Enlace (video, página web, carpeta)</label>
+        </div>
+        <label>Nombre<input type="text" id="dNombre" required maxlength="160" placeholder="Ej.: Hoja de ruta en cifras"></label>
+        <label id="fileBox">Archivo<input type="file" id="dFile" required></label>
+        <label id="linkBox" hidden>Enlace<input type="url" id="dLink" placeholder="https://…"></label>
+        <label>Compartido por<input type="text" id="dAutor" maxlength="120" list="teamList" placeholder="Quién lo envió o presentó"></label>
+        <label>Fecha en que se compartió<input type="date" id="dFecha"></label>
+        <label class="full">Objetivo y descripción<textarea id="dObj" maxlength="3000" placeholder="¿Qué contiene y para qué nos sirve?"></textarea></label>
+        <datalist id="teamList"></datalist>
         <div class="full row" style="align-items:center">
           <button class="btn pri" type="submit" id="upBtn">Subir documento</button>
           <span class="status" id="upSt" style="margin-left:0"></span>
@@ -277,6 +291,7 @@ for (const t of TEAM) meSel.add(new Option(t.n + " · " + t.pais, t.n));
 meSel.value = me;
 meSel.onchange = () => {
   me = meSel.value; localStorage.setItem("equipo-dual:me", me);
+  if (!$("#dAutor").value || TEAM.some(t => t.n === $("#dAutor").value)) $("#dAutor").value = me;
   const t = TEAM.find(x => x.n === me);
   if (t && !localStorage.getItem("equipo-dual:tz")) { viewTz = t.tz; $("#viewTz").value = viewTz; }
   mine = new Set(rows[me] || []); renderAll();
@@ -472,12 +487,26 @@ let docs = [], comments = {}, openComs = new Set(), confirmDel = null;
 const BUCKET = "documentos";
 function fmtSize(b){ if (!b) return ""; const u = ["B","KB","MB","GB"]; let i = 0; while (b >= 1024 && i < 3){ b /= 1024; i++; } return b.toFixed(i ? 1 : 0) + " " + u[i]; }
 function fmtDate(s){ const d = new Date(s); return d.toLocaleDateString("es", {day:"numeric", month:"short", year:"numeric"}); }
+function hostOf(u){ try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } }
+function kindOf(d){
+  if (!d.archivo){
+    const h = hostOf(d.enlace);
+    return /youtube\.com|youtu\.be|vimeo\.com|stream|\.mp4$/i.test(h + (d.enlace || "")) ? {k:"video", l:"Video"} : (/\.pdf($|\?)/i.test(d.enlace || "") ? {k:"pdf", l:"PDF"} : {k:"web", l:"Enlace"});
+  }
+  const ext = (d.archivo_nombre || d.archivo).split(".").pop().toLowerCase();
+  if (ext === "pdf") return {k:"pdf", l:"PDF"};
+  if (["doc","docx","odt","rtf"].includes(ext)) return {k:"word", l:"Word"};
+  if (["ppt","pptx","odp"].includes(ext)) return {k:"ppt", l:"PowerPoint"};
+  if (["xls","xlsx","csv","ods"].includes(ext)) return {k:"excel", l:"Excel"};
+  if (["mp4","mov","webm"].includes(ext)) return {k:"video", l:"Video"};
+  return {k:"file", l:ext.slice(0, 5) || "Archivo"};
+}
 function safeName(n){ return n.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.\-]+/g, "_").slice(-120); }
 
 async function loadDocs(){
   if (!sb) return;
   const [d, c] = await Promise.all([
-    sb.from("documentos").select("*").order("creado", { ascending: false }),
+    sb.from("documentos").select("*").order("enviado", { ascending: false, nullsFirst: false }).order("creado", { ascending: false }),
     sb.from("comentarios").select("*").order("creado"),
   ]);
   if (d.error){ $("#docList").innerHTML = `<div class="empty">No se pudieron cargar: ${esc(d.error.message)}</div>`; return; }
@@ -487,18 +516,29 @@ async function loadDocs(){
 }
 function renderDocs(){
   const q = $("#dSearch").value.trim().toLowerCase();
-  const list = docs.filter(d => !q || [d.nombre, d.objetivo, d.autor, d.archivo_nombre].join(" ").toLowerCase().includes(q));
+  const list = docs.filter(d => !q || [d.nombre, d.objetivo, d.autor, d.archivo_nombre, d.enlace, kindOf(d).l].join(" ").toLowerCase().includes(q));
   $("#dCount").textContent = docs.length ? `${list.length} de ${docs.length} documentos` : "";
   if (!list.length){ $("#docList").innerHTML = `<div class="empty">${docs.length ? "Ningún documento coincide con la búsqueda." : "Aún no hay documentos. Sube el primero."}</div>`; return; }
   $("#docList").innerHTML = list.map(d => {
     const cs = comments[d.id] || []; const open = openComs.has(d.id);
-    const url = sb.storage.from(BUCKET).getPublicUrl(d.archivo, { download: d.archivo_nombre || true }).data.publicUrl;
-    return `<article class="doc" data-id="${d.id}">
-      <h3>${esc(d.nombre)}</h3>
-      <div class="meta">Subido por <b>${esc(d.autor || "—")}</b> · ${fmtDate(d.creado)} · ${esc(d.archivo_nombre || "")} ${fmtSize(d.tamano) ? "· " + fmtSize(d.tamano) : ""}</div>
-      ${d.objetivo ? `<div class="obj"><b>Objetivo</b>${esc(d.objetivo)}</div>` : '<div class="obj"></div>'}
+    const t = kindOf(d);
+    let btns = "";
+    if (d.archivo){
+      const st = sb.storage.from(BUCKET);
+      const dl = st.getPublicUrl(d.archivo, { download: d.archivo_nombre || true }).data.publicUrl;
+      if (t.k === "pdf") btns += `<a class="btn" href="${esc(st.getPublicUrl(d.archivo).data.publicUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Ver</a>`;
+      btns += `<a class="btn pri" href="${esc(dl)}" style="text-decoration:none">Descargar</a>`;
+    } else if (/^https?:\/\//i.test(d.enlace || "")) {
+      btns += `<a class="btn pri" href="${esc(d.enlace)}" target="_blank" rel="noopener" style="text-decoration:none">${t.k === "video" ? "Ver video" : "Abrir enlace"}</a>`;
+    }
+    const when = d.enviado ? fmtDate(d.enviado + "T12:00:00") : "";
+    const src = d.archivo ? [d.archivo_nombre, fmtSize(d.tamano)].filter(Boolean).join(" · ") : hostOf(d.enlace);
+    return `<article class="doc t-${t.k}" data-id="${d.id}">
+      <h3><span class="tag ${t.k}">${t.l}</span>${esc(d.nombre)}</h3>
+      <div class="meta">Compartido por <b>${esc(d.autor || "—")}</b>${when ? " · " + when : ""}${src ? " · " + esc(src) : ""}</div>
+      ${d.objetivo ? `<div class="obj"><b>Objetivo y descripción</b>${esc(d.objetivo)}</div>` : '<div class="obj"></div>'}
       <div class="acts">
-        <a class="btn pri" href="${esc(url)}" style="text-decoration:none">Descargar</a>
+        ${btns}
         <button class="btn" data-act="coms">Comentarios (${cs.length})</button>
         ${confirmDel === d.id
           ? `<span class="hint">¿Eliminar este documento y sus comentarios?</span><button class="btn danger" data-act="delyes">Sí, eliminar</button><button class="btn link" data-act="delno">Cancelar</button>`
@@ -521,7 +561,7 @@ $("#docList").addEventListener("click", async e => {
   if (act === "delyes"){
     const d = docs.find(x => x.id === id);
     const r = await sb.from("documentos").delete().eq("id", id);
-    if (!r.error) await sb.storage.from(BUCKET).remove([d.archivo]);
+    if (!r.error && d.archivo) await sb.storage.from(BUCKET).remove([d.archivo]);
     confirmDel = null; loadDocs();
   }
 });
@@ -538,19 +578,36 @@ $("#upForm").onsubmit = async e => {
   e.preventDefault();
   const st = $("#upSt");
   if (!sb){ st.textContent = "Falta configurar Supabase."; return; }
-  if (!me){ st.textContent = "Elige tu nombre arriba antes de subir."; st.className = "status err"; return; }
-  const file = $("#dFile").files[0]; if (!file) return;
-  if (file.size > 50 * 1024 * 1024){ st.textContent = "El archivo pasa de 50 MB."; st.className = "status err"; return; }
-  $("#upBtn").disabled = true; st.textContent = "Subiendo…"; st.className = "status";
-  const path = Date.now() + "-" + safeName(file.name);
-  const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined });
-  if (up.error){ st.textContent = "No se pudo subir: " + up.error.message; st.className = "status err"; $("#upBtn").disabled = false; return; }
-  const ins = await sb.from("documentos").insert({ nombre: $("#dNombre").value.trim(), objetivo: $("#dObj").value.trim() || null, autor: me, archivo: path, archivo_nombre: file.name, tamano: file.size });
+  if (!me){ st.textContent = "Elige tu nombre arriba antes de agregar."; st.className = "status err"; return; }
+  const row = { nombre: $("#dNombre").value.trim(), objetivo: $("#dObj").value.trim() || null, autor: $("#dAutor").value.trim() || me, enviado: $("#dFecha").value || null };
+  let path = null;
+  $("#upBtn").disabled = true; st.className = "status";
+  if (isLink()){
+    row.enlace = $("#dLink").value.trim(); st.textContent = "Guardando…";
+  } else {
+    const file = $("#dFile").files[0]; if (!file){ $("#upBtn").disabled = false; return; }
+    if (file.size > 50 * 1024 * 1024){ st.textContent = "El archivo pasa de 50 MB: súbelo a una carpeta compartida y agrégalo como enlace."; st.className = "status err"; $("#upBtn").disabled = false; return; }
+    st.textContent = "Subiendo…";
+    path = Date.now() + "-" + safeName(file.name);
+    const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined });
+    if (up.error){ st.textContent = "No se pudo subir: " + up.error.message; st.className = "status err"; $("#upBtn").disabled = false; return; }
+    Object.assign(row, { archivo: path, archivo_nombre: file.name, tamano: file.size });
+  }
+  const ins = await sb.from("documentos").insert(row);
   $("#upBtn").disabled = false;
-  if (ins.error){ await sb.storage.from(BUCKET).remove([path]); st.textContent = "No se pudo guardar: " + ins.error.message; st.className = "status err"; return; }
-  e.target.reset(); st.textContent = "Documento subido ✓"; st.className = "status ok";
+  if (ins.error){ if (path) await sb.storage.from(BUCKET).remove([path]); st.textContent = "No se pudo guardar: " + ins.error.message; st.className = "status err"; return; }
+  e.target.reset(); setKind(); $("#dAutor").value = me; st.textContent = "Agregado ✓"; st.className = "status ok";
   loadDocs();
 };
+const isLink = () => document.querySelector("input[name=kind]:checked").value === "link";
+function setKind(){
+  const l = isLink();
+  $("#fileBox").hidden = l; $("#linkBox").hidden = !l;
+  $("#dFile").required = !l; $("#dLink").required = l;
+}
+document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = setKind);
+for (const t of TEAM) $("#teamList").append(new Option(t.n));
+$("#dAutor").value = me;
 
 loadWeek();
 </script>
