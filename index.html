@@ -202,6 +202,7 @@ table.cal td.na{background:none;border:0;cursor:default}
 .conv .ci.eq i{background:#F1F5FB;border:1px solid #C9D6EA;border-left:6px solid var(--navy)}
 .conv .ci.co i{background:#FEF6EC;border:1px solid #F0D9BD;border-left:6px solid var(--amber)}
 .conv .ci.eq b{color:var(--navy)} .conv .ci.co b{color:#B4610F}
+.tzpick{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--slate);font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -236,6 +237,7 @@ table.cal td.na{background:none;border:0;cursor:default}
       <button class="btn" id="wNext" aria-label="Semana siguiente">→</button>
       <button class="btn link" id="wToday">Semana actual</button>
       <span class="status" id="saveSt"></span>
+      <div class="tzpick"><span>Ver la hora de</span><div class="seg" id="tzSeg"></div></div>
     </div>
 
     <div class="card hero">
@@ -375,8 +377,17 @@ const dowOf = l => DAYS[(new Date(Date.UTC(l.y, l.m-1, l.d)).getUTCDay() + 6) % 
 /* ---------- estado ---------- */
 let me = localStorage.getItem("equipo-dual:me") || "";
 if (!TEAM.some(t => t.n === me)) me = "";
-const defaultTz = () => TEAM.find(t => t.n === me)?.tz || (ZONES.some(z => z.tz === browserTz) ? browserTz : "America/Bogota");
-let viewTz = defaultTz();
+// hora en que se muestra todo: México por defecto; cada quien puede elegir otro país y el navegador lo recuerda
+let viewTz = localStorage.getItem("equipo-dual:verTz");
+if (!ZONES.some(z => z.tz === viewTz)) viewTz = "America/Mexico_City";
+function renderTz(){
+  $("#tzSeg").innerHTML = ZONES.map(z => `<button type="button" data-tz="${z.tz}" class="${z.tz === viewTz ? "cur" : ""}">${z.pais}</button>`).join("");
+}
+$("#tzSeg").onclick = e => {
+  const b = e.target.closest("button[data-tz]"); if (!b) return;
+  viewTz = b.dataset.tz; localStorage.setItem("equipo-dual:verTz", viewTz); renderTz(); renderAll();
+};
+renderTz();
 let week = mondayOf(viewTz);
 let rows = {};          // persona -> Set(horas UTC ocupadas)
 let mine = new Set();   // mis horas ocupadas
@@ -403,7 +414,6 @@ function setMe(n){
   me = n;
   if (me) localStorage.setItem("equipo-dual:me", me); else localStorage.removeItem("equipo-dual:me");
   if (!$("#dAutor").value || TEAM.some(t => t.n === $("#dAutor").value)) $("#dAutor").value = me;
-  viewTz = defaultTz();
   mine = new Set(rows[me] || []); selCell = null;
   renderWho(); renderAll();
 }
@@ -480,7 +490,7 @@ function shade(n){
 }
 const confirmedNames = () => TEAM.map(t => t.n).filter(n => rows[n]);
 function zoneLine(h0, h1){
-  return ZONES.map(z => { const a = localOf(h0, z.tz), b = localOf(h1, z.tz);
+  return [...ZONES].sort((x, y) => (y.tz === viewTz) - (x.tz === viewTz)).map(z => { const a = localOf(h0, z.tz), b = localOf(h1, z.tz);
     return `<span>${z.pais} <b>${a.h}:00–${b.h}:00</b></span>`; }).join("");
 }
 
