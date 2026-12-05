@@ -242,7 +242,6 @@ table.cal td.na{background:none;border:0;cursor:default}
       <h2>¿Cuándo nos podemos reunir?</h2>
       <div id="sumHead" class="sumhead"></div>
       <ul class="best" id="best"></ul>
-      <div class="people" id="answered"></div>
     </div>
 
     <div class="card" id="calCard">
@@ -254,7 +253,6 @@ table.cal td.na{background:none;border:0;cursor:default}
         </div>
       </div>
       <p class="lead" id="calHelp"></p>
-      <div id="confirmBox" class="confirm" hidden></div>
       <div class="legend" id="legend" style="margin:10px 0"></div>
       <div class="gridwrap"><table class="grid cal" id="cal"></table></div>
       <div class="detail" id="detail"></div>
@@ -380,7 +378,7 @@ if (!TEAM.some(t => t.n === me)) me = "";
 const defaultTz = () => TEAM.find(t => t.n === me)?.tz || (ZONES.some(z => z.tz === browserTz) ? browserTz : "America/Bogota");
 let viewTz = defaultTz();
 let week = mondayOf(viewTz);
-let rows = {};          // persona que confirmó la semana -> Set(horas UTC ocupadas)
+let rows = {};          // persona -> Set(horas UTC ocupadas)
 let mine = new Set();   // mis horas ocupadas
 let selCell = null;
 
@@ -458,12 +456,13 @@ async function loadWeek(){
       status("");
     }
   }
+  for (const t of TEAM) if (!rows[t.n]) rows[t.n] = new Set();   // quien no ha marcado nada: disponible en toda la franja
   mine = new Set(rows[me] || []);
   renderAll();
 }
 
 /* ---------- cruce ---------- */
-// cada persona que confirmó está disponible en toda la franja común, menos lo que marcó como ocupado
+// cada persona está disponible en toda la franja común, menos lo que marcó como ocupado
 function counts(){
   const c = new Map(); const slots = [0,1,2,3,4,5].flatMap(daySlots);
   for (const [p, blocked] of Object.entries(rows)){
@@ -480,7 +479,6 @@ function shade(n){
   return `background:rgb(${rgb});border-color:rgb(${rgb});color:${t >= .5 ? "#fff" : "var(--green)"}`;
 }
 const confirmedNames = () => TEAM.map(t => t.n).filter(n => rows[n]);
-const pendingNames = () => TEAM.map(t => t.n).filter(n => !rows[n]);
 function zoneLine(h0, h1){
   return ZONES.map(z => { const a = localOf(h0, z.tz), b = localOf(h1, z.tz);
     return `<span>${z.pais} <b>${a.h}:00–${b.h}:00</b></span>`; }).join("");
@@ -509,26 +507,14 @@ function renderCal(){
   }
   $("#cal").innerHTML = html + "</tbody>";
 
-  // ayuda, herramientas y confirmación
+  // ayuda y herramientas
   $("#calTools").hidden = !me;
   $("#calHelp").innerHTML = me
-    ? `Estás marcando como <b>${esc(me)}</b>. Toca o arrastra las horas en que <b>no puedes</b>: quedan en <b style="color:#C85F0F">naranja</b>. Toca otra vez para liberarlas. Se guarda solo. El número es cuántos del equipo pueden.`
-    : `Cada casilla dice cuántas personas del equipo pueden a esa hora (la franja va de las 6:00 de México a las 23:00 de Madrid). Toca una casilla para ver quiénes. <b>Para marcar tu disponibilidad, toca tu nombre arriba.</b>`;
-  const cb = $("#confirmBox");
-  if (!me){ cb.hidden = true; }
-  else {
-    const ok = !!rows[me]; cb.hidden = false;
-    cb.className = "confirm " + (ok ? "done" : "todo");
-    const nb = [...mine].filter(h => c.has(h) || cols.some(x => x.includes(h))).length;
-    cb.innerHTML = ok
-      ? (inherited[me] ? `↻ Esta semana repite lo que marcaste la semana del ${dm(inherited[me].split("-").map(Number))}. Si algo cambia, toca las horas y quedará guardado para esta semana. · ` : `✓ Tu semana está confirmada · `) + `${nb ? `${nb} ${nb === 1 ? "hora ocupada" : "horas ocupadas"}` : "libre en toda la franja"}`
-      : `Aún no confirmas esta semana. Marca en naranja lo que tengas ocupado, o si puedes en toda la franja pulsa <button class="btn pri" id="confirmBtn" type="button">Confirmar: estoy libre</button>`;
-  }
-  const pend = pendingNames();
+    ? `Estás marcando como <b>${esc(me)}</b>. Toca o arrastra las horas en que <b>no puedes</b>: quedan en <b style="color:#C85F0F">naranja</b>. Toca otra vez para liberarlas. Se guarda solo y vale también para las semanas siguientes. El número es cuántos del equipo pueden.`
+    : `Cada casilla dice cuántas personas del equipo pueden a esa hora (la franja va de las 6:00 de México a las 23:00 de Madrid). Viene cargado con lo acordado en el chat del equipo. Toca una casilla para ver quiénes. <b>Si algo te cambia, toca tu nombre arriba y marca en naranja lo que no puedas.</b>`;
   $("#legend").innerHTML = "Personas disponibles: " + TEAM.map((t, i) => i + 1).map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") +
     ' &nbsp;<span class="sw" style="background:#fff;outline:3px solid var(--navy);outline-offset:-3px"></span> todo el equipo' +
-    (me ? ' &nbsp;<span class="sw" style="background:#E8731A;border-color:#C85F0F"></span> tú: ocupado' : "") +
-    (pend.length ? `<div style="width:100%;margin-top:4px;color:#8A4B0F">Solo cuenta a quienes confirmaron la semana. Faltan: ${pend.map(esc).join(", ")}</div>` : "");
+    (me ? ' &nbsp;<span class="sw" style="background:#E8731A;border-color:#C85F0F"></span> tú: ocupado' : "") ;
   renderDetail(c);
 }
 function renderDetail(c = counts()){
@@ -536,12 +522,10 @@ function renderDetail(c = counts()){
   if (selCell === null){ d.innerHTML = '<span class="hint">Toca una casilla para ver quiénes pueden a esa hora.</span>'; return; }
   const who = c.get(selCell) || [];
   const busy = confirmedNames().filter(n => !who.includes(n));
-  const pend = pendingNames();
   const l = localOf(selCell, viewTz);
   d.innerHTML = `<b>${dowOf(l)} ${l.d} ${MESES[l.m-1]}</b> · <span class="zones">${zoneLine(selCell, selCell + 1)}</span><br>` +
     `<span style="color:var(--green)">✓ Pueden: ${who.length ? who.map(esc).join(", ") : "nadie"}</span>` +
-    (busy.length ? ` · <span style="color:#C85F0F">✕ Ocupados: ${busy.map(esc).join(", ")}</span>` : "") +
-    (pend.length ? ` · <span style="color:var(--slate)">Sin confirmar: ${pend.map(esc).join(", ")}</span>` : "");
+    (busy.length ? ` · <span style="color:#C85F0F">✕ Ocupados: ${busy.map(esc).join(", ")}</span>` : "") ;
 }
 
 // tocar / arrastrar: con nombre marca ocupado; sin nombre solo muestra quiénes
@@ -569,7 +553,7 @@ cal.addEventListener("pointercancel", endPaint);
 
 let saveT = null;
 function changed(){
-  rows[me] = new Set(mine); delete inherited[me];   // cualquier cambio confirma la semana
+  rows[me] = new Set(mine); delete inherited[me];
   renderAll();
   clearTimeout(saveT); status("Guardando…"); saveT = setTimeout(save, 600);
 }
@@ -578,14 +562,13 @@ async function save(){
   const { error } = await sb.from("disponibilidad").upsert({ persona: me, semana: weekKey(), bloqueos: [...mine].sort((a,b)=>a-b), actualizado: new Date().toISOString() });
   status(error ? "No se guardó: " + error.message : "Guardado ✓", error ? "err" : "ok");
 }
-$("#calCard").addEventListener("click", e => { if (e.target.id === "confirmBtn") changed(); });
 $("#clearMine").onclick = () => { mine.clear(); changed(); };
 $("#copyPrev").onclick = async () => {
   if (!sb || !me) return;
   const prev = ymdStr(addDays(week, -7));
   const { data, error } = await sb.from("disponibilidad").select("bloqueos").eq("persona", me).eq("semana", prev).maybeSingle();
   if (error) return status("Error: " + error.message, "err");
-  if (!data) return status("No confirmaste la semana anterior.", "err");
+  if (!data) return status("No marcaste nada la semana anterior.", "err");
   mine = new Set(data.bloqueos.map(h => h + 168)); changed();
 };
 
@@ -593,10 +576,8 @@ $("#copyPrev").onclick = async () => {
 function renderBest(){
   const c = counts(); const ul = $("#best"); const head = $("#sumHead");
   const hours = [...c.keys()].sort((a,b) => a-b);
-  const pend = pendingNames();
-  const pendLine = pend.length ? `<span class="pend">⏳ Faltan por confirmar su semana: <b>${pend.map(esc).join(", ")}</b></span>` : "";
   if (!hours.length){
-    head.innerHTML = `<span class="big">Todavía nadie ha confirmado esta semana</span>Toca tu nombre arriba y marca en el calendario lo que tengas ocupado.${pendLine}`;
+    head.innerHTML = `<span class="big">No hay horas libres esta semana</span>`;
     ul.innerHTML = ""; return;
   }
   const key = h => (c.get(h) || []).slice().sort().join("|");
@@ -609,7 +590,7 @@ function renderBest(){
   const nowH = Math.floor(Date.now() / 3600000);
   const cand = blocks.filter(b => b.who.length >= 2 && b.h1 > nowH);
   if (!cand.length){
-    head.innerHTML = `<span class="big">Aún no hay horas en que coincidan al menos dos personas</span>${pendLine}`;
+    head.innerHTML = `<span class="big">Aún no hay horas en que coincidan al menos dos personas</span>`;
     ul.innerHTML = ""; return;
   }
   const maxN = Math.max(...cand.map(b => b.who.length));
@@ -618,9 +599,9 @@ function renderBest(){
   if (top.length < 3) top = top.concat(cand.filter(b => b.who.length === maxN - 1).sort((a,b) => (b.h1-b.h0) - (a.h1-a.h0) || a.h0 - b.h0).slice(0, 3 - top.length));
   top = top.slice(0, 6);
   head.innerHTML = maxN === TOTAL
-    ? `<span class="big" style="color:var(--green)">✓ El equipo completo (${TOTAL}) puede reunirse</span>Estas son las franjas en que coinciden todos:${pendLine}`
-    : `<span class="big">${pend.length ? "Con lo confirmado hasta ahora" : "Esta semana no hay una hora en que puedan los " + TOTAL}</span>` +
-      `Las mejores opciones reúnen a <b>${maxN} de ${TOTAL}</b>. En cada una se indica quién faltaría.${pendLine}`;
+    ? `<span class="big" style="color:var(--green)">✓ El equipo completo (${TOTAL}) puede reunirse</span>Estas son las franjas en que coinciden todos:`
+    : `<span class="big">Esta semana no hay una hora en que puedan los ${TOTAL}</span>` +
+      `Las mejores opciones reúnen a <b>${maxN} de ${TOTAL}</b>. En cada una se indica quién faltaría.`;
   ul.innerHTML = top.map(b => {
     const l = localOf(b.h0, viewTz);
     const busy = confirmedNames().filter(n => !b.who.includes(n));
@@ -630,18 +611,10 @@ function renderBest(){
       <div class="when">${dowOf(l)} ${l.d} ${MESES[l.m-1]} · ${dur} ${dur === 1 ? "hora" : "horas"}</div>
       <div class="zones">${zoneLine(b.h0, b.h1)}</div>
       ${busy.length ? `<div class="miss">No puede: ${busy.map(esc).join(", ")}</div>` : ""}
-      ${pend.length ? `<div class="miss" style="color:var(--slate)">Sin confirmar: ${pend.map(esc).join(", ")}</div>` : ""}
     </li>`;
   }).join("");
 }
-function renderAnswered(){
-  $("#answered").innerHTML = '<span class="hint" style="margin-right:4px">Confirmaron:</span>' + TEAM.map(t => {
-    const ok = !!rows[t.n], rep = inherited[t.n];
-    const from = rep ? dm(rep.split("-").map(Number)) : "";
-    return `<span class="chip ${ok ? "ok" : ""}" title="${rep ? "Repite lo marcado la semana del " + from : ""}">${ok ? (rep ? "↻ " : "✓ ") : "⏳ "}${esc(t.n)}${rep ? ` <small style="opacity:.75">(como sem. ${from})</small>` : ""}</span>`;
-  }).join("");
-}
-function renderAll(){ renderCal(); renderBest(); renderAnswered(); }
+function renderAll(){ renderCal(); renderBest(); }
 
 /* ---------- documentos ---------- */
 let docs = [], comments = {}, openComs = new Set(), confirmDel = null;
