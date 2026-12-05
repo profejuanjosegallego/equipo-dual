@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Equipo Dual · Agenda y documentos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A2647'/%3E%3Cpath d='M18 14h14a18 18 0 0 1 0 36H18z' fill='none' stroke='%23D97B1E' stroke-width='7'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0A2647; --navy2:#1B2D5A; --slate:#5B6B80; --line:#D6DEE8; --bg:#F6F8FB;
+  --amber:#D97B1E; --cream:#FDF3E7; --blue:#2E6DB4; --green:#2E7D32; --greenbg:#EAF4EA; --red:#A23B3B;
+  --ink:#1F2A37;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--navy);font-weight:700;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{background:var(--navy2);color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 24px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 0 0}
+.top h1{font-size:26px;flex:1 1 auto}
+.top h1 small{display:block;font:14px "Segoe UI",system-ui,sans-serif;color:var(--slate);font-weight:400;margin-top:2px}
+.who{display:flex;align-items:center;gap:8px;background:var(--cream);border:1px solid #F0D9BD;border-radius:10px;padding:8px 12px}
+.who label{font-size:13px;color:var(--slate)}
+.who select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-weight:600;color:var(--navy)}
+.who .tz{font-size:12px;color:var(--slate)}
+nav.tabs{display:flex;gap:4px;margin-top:14px}
+nav.tabs button{border:0;background:none;padding:10px 16px;cursor:pointer;color:var(--slate);font-weight:600;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--amber)}
+main{padding:24px 0 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.card + .card{margin-top:18px}
+.lead{color:var(--slate);margin:4px 0 0}
+.row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;color:var(--navy)}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:var(--navy2)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn.link{border:0;background:none;padding:4px 6px;color:var(--blue)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.weekbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.weekbar .lbl{font-weight:700;color:var(--navy);min-width:220px;text-align:center}
+.status{font-size:13px;color:var(--slate);margin-left:auto}
+.status.ok{color:var(--green)} .status.err{color:var(--red)}
+.hint{font-size:13px;color:var(--slate)}
+.notice{background:var(--cream);border-left:4px solid var(--amber);padding:10px 14px;border-radius:6px;font-size:14px}
+/* grids */
+.gridwrap{overflow-x:auto}
+table.grid{border-collapse:separate;border-spacing:3px;user-select:none;-webkit-user-select:none;touch-action:none}
+table.grid th{font-size:12px;font-weight:600;color:var(--slate);padding:2px 4px;white-space:nowrap}
+table.grid th.day{min-width:84px}
+table.grid th.day b{display:block;color:var(--navy);font-size:13px}
+table.grid td{height:28px;min-width:84px;border-radius:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:center;font-size:12px;font-weight:600}
+table.grid td.on{background:var(--blue);border-color:var(--blue);color:#fff}
+table.grid td.on::after{content:"✓"}
+table.grid td.past{opacity:.45}
+table.heat td{cursor:default}
+table.heat td.full{outline:2px solid var(--amber);outline-offset:-2px}
+table.heat td.sel{box-shadow:0 0 0 3px var(--amber)}
+.legend{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--slate);flex-wrap:wrap}
+.legend span.sw{width:22px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:#fff;color:var(--slate)}
+.chip.ok{background:var(--greenbg);border-color:#BFDCC0;color:var(--green)}
+.best{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.best li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.best .n{grid-row:span 2;font:700 22px Georgia,serif;color:var(--navy);text-align:center;min-width:52px}
+.best .n small{display:block;font:600 11px "Segoe UI",sans-serif;color:var(--slate)}
+.best li.full{border-color:var(--amber);background:var(--cream)}
+.best .when{font-weight:700;color:var(--navy)}
+.best .zones{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--slate)}
+.best .zones b{color:var(--ink)}
+.best .miss{grid-column:2;font-size:12px;color:var(--red)}
+.detail{margin-top:12px;font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+@media (max-width:980px){.cols{grid-template-columns:1fr}}
+/* documents */
+form.up{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+form.up .full{grid-column:1/-1}
+form.up label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--navy)}
+input[type=text],input[type=search],textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:64px}
+input[type=file]{font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:6px;background:#fff;width:100%}
+input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--cream);color:var(--navy);font-weight:600;border-radius:6px;padding:5px 12px;margin-right:10px;cursor:pointer}
+@media (max-width:700px){form.up{grid-template-columns:1fr}}
+.docs{display:grid;gap:14px;margin-top:16px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-left:5px solid var(--blue)}
+.doc h3{font-size:18px}
+.doc .meta{font-size:12px;color:var(--slate);margin-top:2px}
+.doc .obj{margin:8px 0 10px}
+.doc .obj b{color:var(--slate);font-size:12px;text-transform:uppercase;letter-spacing:.06em;display:block}
+.doc .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.coms{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.com{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px}
+.com .meta{font-size:11px;color:var(--slate)}
+.comform{display:flex;gap:8px}
+.comform input{flex:1}
+.empty{color:var(--slate);text-align:center;padding:28px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-top:18px}
+.toolbar input{max-width:340px}
+footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="band">Uso interno · Equipo de la consultoría de Educación Dual</div>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Equipo Dual<small>Agenda común y documentos del proyecto</small></h1>
+      <div class="who">
+        <label for="me">Soy</label>
+        <select id="me"><option value="">— elige tu nombre —</option></select>
+        <span class="tz" id="meTz"></span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="agenda" aria-selected="true">Agenda del equipo</button>
+      <button role="tab" data-tab="docs" aria-selected="false">Documentos</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="cfgWarn" class="notice" hidden>Falta configurar la conexión a Supabase (SUPABASE_URL y SUPABASE_KEY en index.html).</div>
+
+  <!-- AGENDA -->
+  <section id="tab-agenda">
+    <div class="weekbar">
+      <button class="btn" id="wPrev" aria-label="Semana anterior">←</button>
+      <span class="lbl" id="wLbl"></span>
+      <button class="btn" id="wNext" aria-label="Semana siguiente">→</button>
+      <button class="btn link" id="wToday">Semana actual</button>
+      <span class="status" id="saveSt"></span>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="card" id="myCard">
+          <h2>Mis franjas disponibles</h2>
+          <p class="lead" id="myLead">Elige tu nombre arriba para marcar tus horas.</p>
+          <div id="myBody" hidden>
+            <p class="hint">Haz clic o arrastra sobre las horas en que puedes reunirte. Se guarda solo. Las horas están en <b id="myZone"></b>.</p>
+            <div class="row" style="gap:8px;margin:6px 0 10px">
+              <button class="btn" id="copyPrev">Copiar la semana anterior</button>
+              <button class="btn link danger" id="clearMine">Borrar todo</button>
+            </div>
+            <div class="gridwrap"><table class="grid" id="myGrid"></table></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h2>Cruce del equipo</h2>
+            <label class="hint">Ver en hora de
+              <select id="viewTz" style="width:auto;margin-left:6px"></select>
+            </label>
+          </div>
+          <p class="lead">Cada casilla dice cuántas personas pueden a esa hora. Haz clic en una para ver quiénes.</p>
+          <div class="legend" id="legend" style="margin:10px 0"></div>
+          <div class="gridwrap"><table class="grid heat" id="heat"></table></div>
+          <div class="detail" id="detail"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Mejores horarios</h2>
+          <p class="lead">Las franjas con más gente disponible esta semana, en la hora de cada país.</p>
+          <ul class="best" id="best"></ul>
+        </div>
+        <div class="card">
+          <h3 style="font-size:17px">¿Quién ya marcó esta semana?</h3>
+          <div class="people" id="answered"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTOS -->
+  <section id="tab-docs" hidden>
+    <div class="card">
+      <h2>Subir un documento</h2>
+      <p class="lead">Comparte lo que presentaste o vas a presentar. Máximo 50 MB por archivo.</p>
+      <form class="up" id="upForm" style="margin-top:14px">
+        <label>Nombre del documento<input type="text" id="dNombre" required maxlength="160" placeholder="Ej.: Hoja de ruta en cifras"></label>
+        <label>Archivo<input type="file" id="dFile" required></label>
+        <label class="full">Objetivo<textarea id="dObj" maxlength="1000" placeholder="¿Para qué sirve este documento? ¿Qué decisión o discusión apoya?"></textarea></label>
+        <div class="full row" style="align-items:center">
+          <button class="btn pri" type="submit" id="upBtn">Subir documento</button>
+          <span class="status" id="upSt" style="margin-left:0"></span>
+        </div>
+      </form>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="dSearch" placeholder="Buscar por nombre, objetivo o autor">
+      <span class="hint" id="dCount"></span>
+    </div>
+    <div class="docs" id="docList"></div>
+  </section>
+</main>
+<footer>Uso interno del equipo. Cualquiera con este enlace puede verlo: no lo compartas fuera del equipo.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Clave pública (anon): segura en el navegador; el acceso lo limitan las políticas de supabase.sql
+const SUPABASE_URL = "https://yfwopydqcbyvxhtkxmdm.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlmd29weWRxY2J5dnhodGt4bWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzA4NTQsImV4cCI6MjExMjA0Njg1NH0.JgCXXqLLo1OUTCq3lFw2xUuadZEU41Eh2UUXdShlssk";
+
+const TEAM = [
+  {n:"Javier",          pais:"Uruguay",  tz:"America/Montevideo"},
+  {n:"José Pedro",      pais:"Uruguay",  tz:"America/Montevideo"},
+  {n:"Carlos Verano",   pais:"España",   tz:"Europe/Madrid"},
+  {n:"Elian",           pais:"Colombia", tz:"America/Bogota"},
+  {n:"Juan José",       pais:"Colombia", tz:"America/Bogota"},
+  {n:"Carlos Villegas", pais:"México",   tz:"America/Mexico_City"},
+  {n:"Cosac",           pais:"México",   tz:"America/Mexico_City"},
+];
+const ZONES = [
+  {pais:"México",   tz:"America/Mexico_City", city:"Ciudad de México"},
+  {pais:"Colombia", tz:"America/Bogota",      city:"Bogotá"},
+  {pais:"Uruguay",  tz:"America/Montevideo",  city:"Montevideo"},
+  {pais:"España",   tz:"Europe/Madrid",       city:"Madrid"},
+];
+const DAYS = ["Lun","Mar","Mié","Jue","Vie","Sáb"];
+const H0 = 6, H1 = 22;            // marcar de 6:00 a 23:00 (inicio 6..22)
+const TOTAL = TEAM.length;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sb = (SUPABASE_URL && SUPABASE_KEY) ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+if (!sb) $("#cfgWarn").hidden = false;
+
+/* ---------- zonas horarias ---------- */
+const fmtCache = {};
+function parts(tz, ms){
+  const f = fmtCache[tz] ||= new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short"});
+  const o = {}; for (const p of f.formatToParts(ms)) o[p.type] = p.value; return o;
+}
+function offsetMs(tz, ms){ const p = parts(tz, ms); return Date.UTC(+p.year, +p.month-1, +p.day, +p.hour % 24, +p.minute) - Math.floor(ms/60000)*60000; }
+// hora UTC (epoch en horas) de la fecha local y.m.d h en tz
+function utcHour(ymd, h, tz){
+  const [y,m,d] = ymd; const guess = Date.UTC(y, m-1, d, h);
+  let u = guess - offsetMs(tz, guess); u = guess - offsetMs(tz, u);
+  return Math.round(u / 3600000);
+}
+function localOf(eh, tz){ const p = parts(tz, eh*3600000); return {y:+p.year, m:+p.month, d:+p.day, h:+p.hour % 24}; }
+function addDays(ymd, n){ const t = new Date(Date.UTC(ymd[0], ymd[1]-1, ymd[2] + n)); return [t.getUTCFullYear(), t.getUTCMonth()+1, t.getUTCDate()]; }
+function ymdStr(ymd){ return ymd[0] + "-" + String(ymd[1]).padStart(2,"0") + "-" + String(ymd[2]).padStart(2,"0"); }
+function mondayOf(tz){
+  const p = parts(tz, Date.now()); const ymd = [+p.year, +p.month, +p.day];
+  const dow = new Date(Date.UTC(ymd[0], ymd[1]-1, ymd[2])).getUTCDay(); // 0 dom
+  return addDays(ymd, -((dow + 6) % 7) + (dow === 0 || dow === 6 ? 7 : 0)); // sábado y domingo: ya se planea la semana siguiente
+}
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const dm = ymd => ymd[2] + " " + MESES[ymd[1]-1];
+const hh = h => h + ":00";
+const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/* ---------- estado ---------- */
+let me = localStorage.getItem("equipo-dual:me") || "";
+if (!TEAM.some(t => t.n === me)) me = "";
+let viewTz = localStorage.getItem("equipo-dual:tz") || (TEAM.find(t => t.n === me)?.tz) || (ZONES.some(z => z.tz === browserTz) ? browserTz : "America/Bogota");
+let week = mondayOf(viewTz);
+let rows = {};          // persona -> Set(epoch hours) de la semana mostrada
+let mine = new Set();
+let selCell = null;
+
+/* ---------- selector de persona ---------- */
+const meSel = $("#me");
+for (const t of TEAM) meSel.add(new Option(t.n + " · " + t.pais, t.n));
+meSel.value = me;
+meSel.onchange = () => {
+  me = meSel.value; localStorage.setItem("equipo-dual:me", me);
+  const t = TEAM.find(x => x.n === me);
+  if (t && !localStorage.getItem("equipo-dual:tz")) { viewTz = t.tz; $("#viewTz").value = viewTz; }
+  mine = new Set(rows[me] || []); renderAll();
+};
+const tzSel = $("#viewTz");
+for (const z of ZONES) tzSel.add(new Option(z.city + " (" + z.pais + ")", z.tz));
+tzSel.value = viewTz;
+tzSel.onchange = () => { viewTz = tzSel.value; localStorage.setItem("equipo-dual:tz", viewTz); renderHeat(); renderBest(); };
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#tab-agenda").hidden = b.dataset.tab !== "agenda";
+  $("#tab-docs").hidden = b.dataset.tab !== "docs";
+  if (b.dataset.tab === "docs") loadDocs();
+});
+
+/* ---------- semana ---------- */
+const weekKey = () => ymdStr(week);
+$("#wPrev").onclick = () => { week = addDays(week, -7); loadWeek(); };
+$("#wNext").onclick = () => { week = addDays(week, 7); loadWeek(); };
+$("#wToday").onclick = () => { week = mondayOf(viewTz); loadWeek(); };
+
+function status(msg, cls=""){ const s = $("#saveSt"); s.textContent = msg; s.className = "status " + cls; }
+
+async function loadWeek(){
+  $("#wLbl").textContent = "Semana del " + dm(week) + " al " + dm(addDays(week, 5)) + " " + week[0];
+  rows = {}; mine = new Set(); selCell = null;
+  if (sb){
+    status("Cargando…");
+    const { data, error } = await sb.from("disponibilidad").select("persona,slots").eq("semana", weekKey());
+    if (error){ status("No se pudo cargar: " + error.message, "err"); }
+    else { for (const r of data) rows[r.persona] = new Set(r.slots); status(""); }
+  }
+  mine = new Set(rows[me] || []);
+  renderAll();
+}
+
+/* ---------- mi cuadrícula ---------- */
+function myTz(){ return TEAM.find(t => t.n === me)?.tz; }
+function renderMine(){
+  const has = !!me;
+  $("#myBody").hidden = !has;
+  $("#myLead").textContent = has ? "Marca las horas en que puedes reunirte esta semana." : "Elige tu nombre arriba para marcar tus horas.";
+  $("#meTz").textContent = has ? "hora de " + ZONES.find(z => z.tz === myTz()).city : "";
+  if (!has) return;
+  const tz = myTz();
+  $("#myZone").textContent = "hora de " + ZONES.find(z => z.tz === tz).city;
+  const nowH = Math.floor(Date.now() / 3600000);
+  let html = "<thead><tr><th></th>" + DAYS.map((d,i) => `<th class="day"><b>${d}</b>${dm(addDays(week,i))}</th>`).join("") + "</tr></thead><tbody>";
+  for (let h = H0; h <= H1; h++){
+    html += `<tr><th>${hh(h)}</th>`;
+    for (let i = 0; i < 6; i++){
+      const eh = utcHour(addDays(week, i), h, tz);
+      html += `<td data-h="${eh}" class="${mine.has(eh) ? "on" : ""}${eh < nowH ? " past" : ""}"></td>`;
+    }
+    html += "</tr>";
+  }
+  $("#myGrid").innerHTML = html + "</tbody>";
+}
+
+// pintar arrastrando (ratón y táctil)
+let paint = null;
+const grid = $("#myGrid");
+function cellAt(e){ const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.tagName === "TD" && grid.contains(el) ? el : null; }
+function applyCell(td){
+  const eh = +td.dataset.h;
+  if (paint) mine.add(eh); else mine.delete(eh);
+  td.classList.toggle("on", paint);
+}
+grid.addEventListener("pointerdown", e => {
+  const td = cellAt(e); if (!td) return;
+  e.preventDefault(); paint = !td.classList.contains("on"); applyCell(td);
+  grid.setPointerCapture(e.pointerId);
+});
+grid.addEventListener("pointermove", e => { if (paint === null) return; const td = cellAt(e); if (td && td.classList.contains("on") !== paint) applyCell(td); });
+const endPaint = () => { if (paint === null) return; paint = null; changed(); };
+grid.addEventListener("pointerup", endPaint);
+grid.addEventListener("pointercancel", endPaint);
+
+let saveT = null;
+function changed(){
+  rows[me] = new Set(mine);
+  renderHeat(); renderBest(); renderAnswered();
+  clearTimeout(saveT); status("Guardando…"); saveT = setTimeout(save, 600);
+}
+async function save(){
+  if (!sb || !me) return;
+  const { error } = await sb.from("disponibilidad").upsert({ persona: me, semana: weekKey(), slots: [...mine].sort((a,b)=>a-b), actualizado: new Date().toISOString() });
+  status(error ? "No se guardó: " + error.message : "Guardado ✓", error ? "err" : "ok");
+}
+$("#clearMine").onclick = () => { mine.clear(); renderMine(); changed(); };
+$("#copyPrev").onclick = async () => {
+  if (!sb || !me) return;
+  const prev = ymdStr(addDays(week, -7));
+  const { data, error } = await sb.from("disponibilidad").select("slots").eq("persona", me).eq("semana", prev).maybeSingle();
+  if (error) return status("Error: " + error.message, "err");
+  if (!data || !data.slots.length) return status("No marcaste horas la semana anterior.", "err");
+  mine = new Set(data.slots.map(h => h + 168)); renderMine(); changed();
+};
+
+/* ---------- cruce ---------- */
+function counts(){
+  const c = new Map();
+  for (const [p, set] of Object.entries(rows)) for (const h of set) { if (!c.has(h)) c.set(h, []); c.get(h).push(p); }
+  return c;
+}
+function shade(n){
+  if (!n) return "background:var(--bg)";
+  const t = n / TOTAL; // azul claro -> marino
+  const a = [220,232,245], b = [10,38,71];
+  const rgb = a.map((v,i) => Math.round(v + (b[i]-v) * Math.min(1, t * 1.05)));
+  return `background:rgb(${rgb});border-color:rgb(${rgb});color:${t >= .5 ? "#fff" : "var(--navy)"}`;
+}
+function renderHeat(){
+  const c = counts();
+  // rango de horas a mostrar en la zona elegida
+  let lo = H0, hi = H1;
+  for (const h of c.keys()){ const l = localOf(h, viewTz); lo = Math.min(lo, l.h); hi = Math.max(hi, l.h); }
+  let html = "<thead><tr><th></th>" + DAYS.map((d,i) => `<th class="day"><b>${d}</b>${dm(addDays(week,i))}</th>`).join("") + "</tr></thead><tbody>";
+  for (let h = lo; h <= hi; h++){
+    html += `<tr><th>${hh(h)}</th>`;
+    for (let i = 0; i < 6; i++){
+      const eh = utcHour(addDays(week, i), h, viewTz);
+      const n = (c.get(eh) || []).length;
+      html += `<td data-h="${eh}" style="${shade(n)}" class="${n === TOTAL ? "full" : ""}${selCell === eh ? " sel" : ""}" title="${n} de ${TOTAL}">${n || ""}</td>`;
+    }
+    html += "</tr>";
+  }
+  $("#heat").innerHTML = html + "</tbody>";
+  $("#legend").innerHTML = "Personas disponibles: " + [1,2,3,4,5,6,7].map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") + ' &nbsp;<span class="sw" style="background:#fff;outline:2px solid var(--amber);outline-offset:-2px"></span> todo el equipo';
+  renderDetail();
+}
+$("#heat").addEventListener("click", e => {
+  const td = e.target.closest("td"); if (!td) return;
+  selCell = +td.dataset.h; renderHeat();
+});
+function zoneLine(h0, h1){
+  return ZONES.map(z => { const a = localOf(h0, z.tz), b = localOf(h1, z.tz);
+    return `<span>${z.pais} <b>${a.h}:00–${b.h}:00</b></span>`; }).join("");
+}
+function renderDetail(){
+  const d = $("#detail");
+  if (selCell === null){ d.innerHTML = ""; return; }
+  const who = (counts().get(selCell) || []);
+  const miss = TEAM.map(t => t.n).filter(n => !who.includes(n));
+  const l = localOf(selCell, viewTz);
+  d.innerHTML = `<b>${DAYS[(new Date(Date.UTC(l.y,l.m-1,l.d)).getUTCDay()+6)%7] || "Dom"} ${l.d} ${MESES[l.m-1]}, ${l.h}:00</b> · ` +
+    `<span style="color:var(--green)">Pueden: ${who.length ? who.map(esc).join(", ") : "nadie"}</span>` +
+    (miss.length ? ` · <span style="color:var(--red)">No pueden o no han marcado: ${miss.map(esc).join(", ")}</span>` : "") +
+    `<div class="best" style="margin-top:6px"><div class="zones" style="font-size:13px;color:var(--slate)">${zoneLine(selCell, selCell + 1)}</div></div>`;
+}
+
+function renderBest(){
+  const c = counts(); const ul = $("#best");
+  const hours = [...c.keys()].sort((a,b) => a-b);
+  if (!hours.length){ ul.innerHTML = '<li style="display:block" class="hint">Todavía nadie ha marcado horas esta semana.</li>'; return; }
+  const key = h => (c.get(h) || []).slice().sort().join("|");
+  // bloques consecutivos con el mismo grupo de personas
+  const blocks = [];
+  for (const h of hours){
+    const last = blocks[blocks.length - 1];
+    if (last && last.h1 === h && last.k === key(h)) last.h1 = h + 1;
+    else blocks.push({ h0: h, h1: h + 1, k: key(h), who: c.get(h) });
+  }
+  const nowH = Math.floor(Date.now() / 3600000);
+  const top = blocks.filter(b => b.who.length >= 2 && b.h1 > nowH)
+    .sort((a,b) => b.who.length - a.who.length || (b.h1-b.h0) - (a.h1-a.h0) || a.h0 - b.h0).slice(0, 6);
+  if (!top.length){ ul.innerHTML = '<li style="display:block" class="hint">Aún no hay horas en que coincidan al menos dos personas.</li>'; return; }
+  ul.innerHTML = top.map(b => {
+    const l = localOf(b.h0, viewTz);
+    const dow = DAYS[(new Date(Date.UTC(l.y,l.m-1,l.d)).getUTCDay()+6)%7] || "Dom";
+    const miss = TEAM.map(t => t.n).filter(n => !b.who.includes(n));
+    const dur = b.h1 - b.h0;
+    return `<li class="${b.who.length === TOTAL ? "full" : ""}">
+      <div class="n">${b.who.length}<small>de ${TOTAL}</small></div>
+      <div class="when">${dow} ${l.d} ${MESES[l.m-1]} · ${dur} h</div>
+      <div class="zones">${zoneLine(b.h0, b.h1)}</div>
+      ${miss.length ? `<div class="miss">Faltan: ${miss.map(esc).join(", ")}</div>` : ""}
+    </li>`;
+  }).join("");
+}
+function renderAnswered(){
+  $("#answered").innerHTML = TEAM.map(t => {
+    const ok = rows[t.n] && rows[t.n].size;
+    return `<span class="chip ${ok ? "ok" : ""}">${ok ? "✓ " : ""}${esc(t.n)}</span>`;
+  }).join("");
+}
+function renderAll(){ renderMine(); renderHeat(); renderBest(); renderAnswered(); }
+
+/* ---------- documentos ---------- */
+let docs = [], comments = {}, openComs = new Set(), confirmDel = null;
+const BUCKET = "documentos";
+function fmtSize(b){ if (!b) return ""; const u = ["B","KB","MB","GB"]; let i = 0; while (b >= 1024 && i < 3){ b /= 1024; i++; } return b.toFixed(i ? 1 : 0) + " " + u[i]; }
+function fmtDate(s){ const d = new Date(s); return d.toLocaleDateString("es", {day:"numeric", month:"short", year:"numeric"}); }
+function safeName(n){ return n.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.\-]+/g, "_").slice(-120); }
+
+async function loadDocs(){
+  if (!sb) return;
+  const [d, c] = await Promise.all([
+    sb.from("documentos").select("*").order("creado", { ascending: false }),
+    sb.from("comentarios").select("*").order("creado"),
+  ]);
+  if (d.error){ $("#docList").innerHTML = `<div class="empty">No se pudieron cargar: ${esc(d.error.message)}</div>`; return; }
+  docs = d.data; comments = {};
+  for (const x of (c.data || [])) (comments[x.documento_id] ||= []).push(x);
+  renderDocs();
+}
+function renderDocs(){
+  const q = $("#dSearch").value.trim().toLowerCase();
+  const list = docs.filter(d => !q || [d.nombre, d.objetivo, d.autor, d.archivo_nombre].join(" ").toLowerCase().includes(q));
+  $("#dCount").textContent = docs.length ? `${list.length} de ${docs.length} documentos` : "";
+  if (!list.length){ $("#docList").innerHTML = `<div class="empty">${docs.length ? "Ningún documento coincide con la búsqueda." : "Aún no hay documentos. Sube el primero."}</div>`; return; }
+  $("#docList").innerHTML = list.map(d => {
+    const cs = comments[d.id] || []; const open = openComs.has(d.id);
+    const url = sb.storage.from(BUCKET).getPublicUrl(d.archivo, { download: d.archivo_nombre || true }).data.publicUrl;
+    return `<article class="doc" data-id="${d.id}">
+      <h3>${esc(d.nombre)}</h3>
+      <div class="meta">Subido por <b>${esc(d.autor || "—")}</b> · ${fmtDate(d.creado)} · ${esc(d.archivo_nombre || "")} ${fmtSize(d.tamano) ? "· " + fmtSize(d.tamano) : ""}</div>
+      ${d.objetivo ? `<div class="obj"><b>Objetivo</b>${esc(d.objetivo)}</div>` : '<div class="obj"></div>'}
+      <div class="acts">
+        <a class="btn pri" href="${esc(url)}" style="text-decoration:none">Descargar</a>
+        <button class="btn" data-act="coms">Comentarios (${cs.length})</button>
+        ${confirmDel === d.id
+          ? `<span class="hint">¿Eliminar este documento y sus comentarios?</span><button class="btn danger" data-act="delyes">Sí, eliminar</button><button class="btn link" data-act="delno">Cancelar</button>`
+          : `<button class="btn link danger" data-act="del" style="margin-left:auto">Eliminar</button>`}
+      </div>
+      ${open ? `<div class="coms">
+        ${cs.map(x => `<div class="com"><div class="meta"><b>${esc(x.autor || "—")}</b> · ${fmtDate(x.creado)}</div>${esc(x.texto)}</div>`).join("") || '<div class="hint">Sin comentarios todavía.</div>'}
+        <form class="comform" data-act="addcom"><input type="text" required maxlength="2000" placeholder="${me ? "Escribe un comentario" : "Elige tu nombre arriba para comentar"}" ${me ? "" : "disabled"}><button class="btn pri" ${me ? "" : "disabled"}>Comentar</button></form>
+      </div>` : ""}
+    </article>`;
+  }).join("");
+}
+$("#dSearch").oninput = renderDocs;
+$("#docList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.tagName === "FORM") return;
+  const id = b.closest(".doc").dataset.id; const act = b.dataset.act;
+  if (act === "coms"){ openComs.has(id) ? openComs.delete(id) : openComs.add(id); renderDocs(); }
+  if (act === "del"){ confirmDel = id; renderDocs(); }
+  if (act === "delno"){ confirmDel = null; renderDocs(); }
+  if (act === "delyes"){
+    const d = docs.find(x => x.id === id);
+    const r = await sb.from("documentos").delete().eq("id", id);
+    if (!r.error) await sb.storage.from(BUCKET).remove([d.archivo]);
+    confirmDel = null; loadDocs();
+  }
+});
+$("#docList").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target; const id = f.closest(".doc").dataset.id; const inp = f.querySelector("input");
+  const texto = inp.value.trim(); if (!texto || !me) return;
+  f.querySelector("button").disabled = true;
+  const { error } = await sb.from("comentarios").insert({ documento_id: id, autor: me, texto });
+  if (error){ f.querySelector("button").disabled = false; inp.value = texto; return; }
+  loadDocs();
+});
+$("#upForm").onsubmit = async e => {
+  e.preventDefault();
+  const st = $("#upSt");
+  if (!sb){ st.textContent = "Falta configurar Supabase."; return; }
+  if (!me){ st.textContent = "Elige tu nombre arriba antes de subir."; st.className = "status err"; return; }
+  const file = $("#dFile").files[0]; if (!file) return;
+  if (file.size > 50 * 1024 * 1024){ st.textContent = "El archivo pasa de 50 MB."; st.className = "status err"; return; }
+  $("#upBtn").disabled = true; st.textContent = "Subiendo…"; st.className = "status";
+  const path = Date.now() + "-" + safeName(file.name);
+  const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined });
+  if (up.error){ st.textContent = "No se pudo subir: " + up.error.message; st.className = "status err"; $("#upBtn").disabled = false; return; }
+  const ins = await sb.from("documentos").insert({ nombre: $("#dNombre").value.trim(), objetivo: $("#dObj").value.trim() || null, autor: me, archivo: path, archivo_nombre: file.name, tamano: file.size });
+  $("#upBtn").disabled = false;
+  if (ins.error){ await sb.storage.from(BUCKET).remove([path]); st.textContent = "No se pudo guardar: " + ins.error.message; st.className = "status err"; return; }
+  e.target.reset(); st.textContent = "Documento subido ✓"; st.className = "status ok";
+  loadDocs();
+};
+
+loadWeek();
+</script>
+</body>
+</html>
