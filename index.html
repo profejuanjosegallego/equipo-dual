@@ -203,6 +203,50 @@ table.cal td.na{background:none;border:0;cursor:default}
 .conv .ci.co i{background:#FEF6EC;border:1px solid #F0D9BD;border-left:6px solid var(--amber)}
 .conv .ci.eq b{color:var(--navy)} .conv .ci.co b{color:#B4610F}
 .tzpick{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--slate);font-weight:600}
+/* el calendario deja desplazar la página con el dedo; solo al marcar se captura el gesto */
+table.grid.cal{touch-action:pan-x pan-y pinch-zoom}
+table.grid.cal.editing{touch-action:none}
+/* celular y tableta */
+@media (max-width:760px){
+  .wrap{padding:0 12px}
+  main.wrap{padding-top:16px}
+  header h1{font-size:24px}
+  .card{padding:14px}
+  .whobar{padding:12px}
+  .whohead{font-size:13px}
+  .wchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .wchip{flex:none;padding:4px 12px 4px 4px}
+  .wchip .av{width:30px;height:30px;font-size:12px}
+  .wchip small{display:none}
+  .weekbar{gap:6px}
+  .weekbar .lbl{min-width:0;flex:1;font-size:14px}
+  .weekbar #wToday{order:3}
+  .tzpick{margin-left:0;width:100%;flex-direction:column;align-items:stretch;gap:4px;font-size:12px}
+  .tzpick .seg{flex-wrap:nowrap}
+  .tzpick .seg button{flex:1;padding:8px 4px;font-size:13px}
+  .sumhead .big{font-size:19px}
+  .best{grid-template-columns:1fr}
+  .calhead h2{font-size:19px}
+  .caltools{width:100%}
+  .caltools .btn{font-size:13px;padding:6px 10px}
+  .lead{font-size:14px}
+  table.grid.cal{min-width:0;border-spacing:3px}
+  table.cal th.hcol{width:58px;padding:0 4px 0 0;white-space:normal}
+  table.cal th.hcol span{font-size:10px;line-height:1.15;display:block}
+  table.cal th.hcol b{font-size:14px}
+  table.cal th.hcol small{font-size:9px;line-height:1.2;letter-spacing:0}
+  table.grid.cal th.day{font-size:10px;padding:0 0 4px}
+  table.grid.cal th.day b{font-size:13px}
+  table.cal td{height:42px;border-radius:6px}
+  table.cal td b{font-size:15px}
+  table.cal td small{display:none}
+  table.cal td em{font-size:0}
+  table.cal td em::before{content:"✕";font-size:12px}
+  .detail{font-size:13px}
+}
+@media (max-width:380px){
+  table.cal th.hcol{width:50px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -516,6 +560,7 @@ function renderCal(){
     html += "</tr>";
   }
   $("#cal").innerHTML = html + "</tbody>";
+  $("#cal").classList.toggle("editing", !!me);   // solo al marcar se bloquea el desplazamiento con el dedo
 
   // ayuda y herramientas
   $("#calTools").hidden = !me;
