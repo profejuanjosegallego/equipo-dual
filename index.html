@@ -150,6 +150,39 @@ input[type=file]::file-selector-button{border:1px solid var(--line);background:v
 .toolbar input{padding:10px 12px}
 .toolbar input{max-width:340px}
 footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
+/* barra ¿quién eres? */
+.whobar{background:#fff;border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:14px 18px;margin-bottom:20px}
+.whohead{font-size:15px;color:var(--slate);margin-bottom:10px}
+.whohead > b{font:700 18px Georgia,serif;color:var(--navy);margin-right:8px}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}
+.wchip{display:flex;align-items:center;gap:9px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 14px 6px 6px;cursor:pointer;text-align:left;line-height:1.2}
+.wchip:hover{border-color:var(--amber);background:var(--cream)}
+.wchip .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy);background:var(--bg);border:1px solid var(--line);flex:none}
+.wchip b{display:block;color:var(--navy);font-size:14px}
+.wchip small{display:block;color:var(--slate);font-size:12px}
+.wchip.cur{background:var(--navy);border-color:var(--navy)}
+.wchip.cur b,.wchip.cur small{color:#fff}
+.wchip.cur .av{background:var(--amber);border-color:var(--amber);color:#fff}
+.wchip.gen.cur{background:var(--slate);border-color:var(--slate)}
+/* calendario único */
+.calhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.caltools{display:flex;gap:8px;flex-wrap:wrap}
+table.cal th.hcol{width:120px;text-align:right;padding-right:10px;vertical-align:middle}
+table.cal th.hcol b{display:block;color:var(--navy);font-size:16px}
+table.cal th.hcol small{display:block;font-size:11px;color:var(--slate);font-weight:600;letter-spacing:.02em}
+table.cal th.hcol span{font-size:12px}
+table.cal td{height:46px;cursor:pointer;position:relative;line-height:1.1}
+table.cal td b{font-size:17px}
+table.cal td small{font-size:11px;opacity:.75;font-weight:600}
+table.cal td em{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em}
+table.cal td.mbusy{background:#E8731A;border-color:#C85F0F;color:#fff;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.18) 6px 12px)}
+table.cal td.edit:hover{box-shadow:0 0 0 3px var(--amber)}
+table.cal td.full{outline:3px solid var(--navy);outline-offset:-3px}
+table.cal td.sel{box-shadow:0 0 0 3px var(--blue)}
+table.cal td.past{opacity:.45}
+table.cal td.na{background:none;border:0;cursor:default}
+.detail{line-height:1.6}
+.detail .zones{display:inline-flex;gap:12px;flex-wrap:wrap;color:var(--slate);font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -159,79 +192,54 @@ footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
   <div class="wrap">
     <div class="top">
       <h1>Equipo Dual<small>Agenda común y documentos del proyecto</small></h1>
-      <button class="mechip" id="meChip" type="button"></button>
     </div>
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="agenda" aria-selected="true">Equipo</button>
-      <button role="tab" data-tab="mine" aria-selected="false">Mi disponibilidad</button>
+      <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
       <button role="tab" data-tab="docs" aria-selected="false">Documentos</button>
     </nav>
   </div>
 </header>
 
-<!-- ¿Quién eres? -->
-<div class="pickbg" id="pick" hidden>
-  <div class="pickbox" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
-    <h2 id="pickTitle">¿Quién eres?</h2>
-    <p class="lead">Elige tu nombre una vez; este navegador lo recordará. Así la app te muestra tu hora local y guarda tu disponibilidad.</p>
-    <div class="pickgrid" id="pickGrid"></div>
-    <div style="text-align:right;margin-top:14px"><button class="btn link" id="pickClose" type="button">Solo quiero mirar</button></div>
-  </div>
-</div>
-
 <main class="wrap">
   <div id="cfgWarn" class="notice" hidden>Falta configurar la conexión a Supabase (SUPABASE_URL y SUPABASE_KEY en index.html).</div>
 
-  <div class="weekbar" id="weekBar">
-    <button class="btn" id="wPrev" aria-label="Semana anterior">←</button>
-    <span class="lbl" id="wLbl"></span>
-    <button class="btn" id="wNext" aria-label="Semana siguiente">→</button>
-    <button class="btn link" id="wToday">Semana actual</button>
-    <span class="status" id="saveSt"></span>
+  <!-- ¿Quién eres? (siempre visible) -->
+  <div class="whobar">
+    <div class="whohead"><b>¿Quién eres?</b> <span id="whoHint"></span></div>
+    <div class="wchips" id="whoChips"></div>
   </div>
 
-  <!-- EQUIPO -->
+  <!-- AGENDA -->
   <section id="tab-agenda">
+    <div class="weekbar" id="weekBar">
+      <button class="btn" id="wPrev" aria-label="Semana anterior">←</button>
+      <span class="lbl" id="wLbl"></span>
+      <button class="btn" id="wNext" aria-label="Semana siguiente">→</button>
+      <button class="btn link" id="wToday">Semana actual</button>
+      <span class="status" id="saveSt"></span>
+    </div>
+
     <div class="card hero">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <h2>¿Cuándo nos podemos reunir?</h2>
-        <label class="hint">Ver en hora de
-          <select id="viewTz" style="width:auto;margin-left:6px"></select>
-        </label>
-      </div>
+      <h2>¿Cuándo nos podemos reunir?</h2>
       <div id="sumHead" class="sumhead"></div>
       <ul class="best" id="best"></ul>
       <div class="people" id="answered"></div>
     </div>
 
-    <div class="card">
-      <h2>Calendario del equipo</h2>
-      <p class="lead">Cada casilla dice cuántas personas pueden a esa hora. Haz clic en una para ver quiénes.</p>
+    <div class="card" id="calCard">
+      <div class="calhead">
+        <h2>Calendario del equipo</h2>
+        <div class="caltools" id="calTools" hidden>
+          <button class="btn" id="copyPrev">Copiar lo ocupado de la semana anterior</button>
+          <button class="btn link" id="clearMine">Dejar todo disponible</button>
+        </div>
+      </div>
+      <p class="lead" id="calHelp"></p>
+      <div id="confirmBox" class="confirm" hidden></div>
       <div class="legend" id="legend" style="margin:10px 0"></div>
-      <div class="gridwrap"><table class="grid heat" id="heat"></table></div>
+      <div class="gridwrap"><table class="grid cal" id="cal"></table></div>
       <div class="detail" id="detail"></div>
     </div>
-  </section>
-
-  <!-- MI DISPONIBILIDAD -->
-  <section id="tab-mine" hidden>
-        <div class="card" id="myCard">
-          <h2 id="myTitle">Mi semana</h2>
-          <div id="myLead" class="confirm todo">Para marcar tu disponibilidad, primero dinos quién eres. <button class="btn pri" type="button" data-open-pick>Elegir mi nombre</button></div>
-          <div id="myBody" hidden>
-            <p class="lead">Todo empieza en <b style="color:var(--green)">verde: disponible</b>. Haz clic o arrastra sobre las horas en que <b>no puedes</b> y quedan en <b style="color:#C85F0F">naranja: ocupado</b>. Haz clic otra vez para liberarlas. Se guarda solo. Horas en <b id="myZone"></b>.</p>
-            <div class="mylegend">
-              <span><i style="background:#E3F1E4;border:1px solid #B5D8B7;color:var(--green)">✓</i> Disponible</span>
-              <span><i style="background:#E8731A;color:#fff">✕</i> Ocupado</span>
-            </div>
-            <div id="confirmBox" class="confirm"></div>
-            <div class="row" style="gap:8px;margin:6px 0 10px">
-              <button class="btn" id="copyPrev">Copiar lo ocupado de la semana anterior</button>
-              <button class="btn link" id="clearMine">Dejar todo disponible</button>
-            </div>
-            <div class="gridwrap"><table class="grid" id="myGrid"></table></div>
-          </div>
-        </div>
   </section>
 
   <!-- DOCUMENTOS -->
@@ -293,8 +301,11 @@ const ZONES = [
   {pais:"España",   tz:"Europe/Madrid",       city:"Madrid"},
 ];
 const DAYS = ["Lun","Mar","Mié","Jue","Vie","Sáb"];
-const H0 = 6, H1 = 22;            // marcar de 6:00 a 23:00 (inicio 6..22)
 const TOTAL = TEAM.length;
+// Franja común: desde las 6:00 de México hasta las 23:00 de Madrid
+const WIN_FROM = {h: 6,  tz: "America/Mexico_City"};
+const WIN_TO   = {h: 23, tz: "Europe/Madrid"};
+const ABBR = {"America/Mexico_City":"MX", "America/Bogota":"CO", "America/Montevideo":"UY", "Europe/Madrid":"ES"};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -324,63 +335,53 @@ function mondayOf(tz){
 }
 const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const dm = ymd => ymd[2] + " " + MESES[ymd[1]-1];
-const hh = h => h + ":00";
 const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const cityOf = tz => ZONES.find(z => z.tz === tz).city;
+const dowOf = l => DAYS[(new Date(Date.UTC(l.y, l.m-1, l.d)).getUTCDay() + 6) % 7] || "Dom";
 
 /* ---------- estado ---------- */
 let me = localStorage.getItem("equipo-dual:me") || "";
 if (!TEAM.some(t => t.n === me)) me = "";
-let viewTz = localStorage.getItem("equipo-dual:tz") || (TEAM.find(t => t.n === me)?.tz) || (ZONES.some(z => z.tz === browserTz) ? browserTz : "America/Bogota");
+const defaultTz = () => TEAM.find(t => t.n === me)?.tz || (ZONES.some(z => z.tz === browserTz) ? browserTz : "America/Bogota");
+let viewTz = defaultTz();
 let week = mondayOf(viewTz);
 let rows = {};          // persona que confirmó la semana -> Set(horas UTC ocupadas)
 let mine = new Set();   // mis horas ocupadas
 let selCell = null;
 
-/* ---------- ¿quién eres? ---------- */
-const cityOf = tz => ZONES.find(z => z.tz === tz).city;
-const nowIn = tz => new Intl.DateTimeFormat("es", {timeZone: tz, hour: "numeric", minute: "2-digit"}).format(Date.now());
-function renderMeChip(){
-  const c = $("#meChip"); const t = TEAM.find(x => x.n === me);
-  if (!t){ c.className = "mechip anon"; c.innerHTML = `<span class="av">👤</span><span><b>Vista general</b><small>Elegir mi nombre</small></span>`; return; }
-  c.className = "mechip";
-  c.innerHTML = `<span class="av">${initials(t.n)}</span><span><b>${esc(t.n)}</b><small>${cityOf(t.tz)} · ${nowIn(t.tz)} · cambiar</small></span>`;
+// horas UTC de la franja común de un día de la semana mostrada
+function daySlots(i){
+  const ymd = addDays(week, i);
+  const a = utcHour(ymd, WIN_FROM.h, WIN_FROM.tz), b = utcHour(ymd, WIN_TO.h, WIN_TO.tz);
+  const out = []; for (let h = a; h < b; h++) out.push(h); return out;
 }
-function openPick(){
-  $("#pickGrid").innerHTML = TEAM.map(t => `<button type="button" data-n="${esc(t.n)}" class="${t.n === me ? "cur" : ""}">
-    <span class="av">${initials(t.n)}</span><span><b>${esc(t.n)}</b><small>${t.pais} · son las ${nowIn(t.tz)}</small></span></button>`).join("");
-  $("#pickClose").textContent = me ? "Volver a la vista general" : "Cancelar";
-  $("#pickClose").dataset.general = me ? "1" : "";
-  $("#pick").hidden = false; $("#pickGrid button").focus();
+
+/* ---------- ¿quién eres? ---------- */
+function renderWho(){
+  $("#whoChips").innerHTML =
+    `<button type="button" class="wchip gen ${me ? "" : "cur"}" data-n=""><span class="av">👁</span><span><b>Vista general</b><small>solo mirar</small></span></button>` +
+    TEAM.map(t => `<button type="button" class="wchip ${t.n === me ? "cur" : ""}" data-n="${esc(t.n)}">
+      <span class="av">${initials(t.n)}</span><span><b>${esc(t.n)}</b><small>${t.pais}</small></span></button>`).join("");
+  $("#whoHint").innerHTML = me
+    ? `Estás como <b>${esc(me)}</b>. En el calendario, toca las horas en que <b>no puedes</b>.`
+    : "Toca tu nombre para marcar tu disponibilidad. El navegador lo recordará.";
 }
 function setMe(n){
-  me = n; localStorage.setItem("equipo-dual:me", me);
+  me = n;
+  if (me) localStorage.setItem("equipo-dual:me", me); else localStorage.removeItem("equipo-dual:me");
   if (!$("#dAutor").value || TEAM.some(t => t.n === $("#dAutor").value)) $("#dAutor").value = me;
-  const t = TEAM.find(x => x.n === me);
-  if (t && !localStorage.getItem("equipo-dual:tz")) { viewTz = t.tz; $("#viewTz").value = viewTz; }
-  mine = new Set(rows[me] || []); renderMeChip(); renderAll();
+  viewTz = defaultTz();
+  mine = new Set(rows[me] || []); selCell = null;
+  renderWho(); renderAll();
 }
-$("#meChip").onclick = openPick;
-$("#pickGrid").onclick = e => { const b = e.target.closest("button[data-n]"); if (!b) return; $("#pick").hidden = true; setMe(b.dataset.n); };
-$("#pickClose").onclick = () => {
-  $("#pick").hidden = true;
-  if ($("#pickClose").dataset.general){ localStorage.removeItem("equipo-dual:me"); me = ""; mine = new Set(); renderMeChip(); renderAll(); }
-};
-$("#pick").onclick = e => { if (e.target.id === "pick") $("#pick").hidden = true; };
-document.addEventListener("keydown", e => { if (e.key === "Escape") $("#pick").hidden = true; });
-document.addEventListener("click", e => { if (e.target.closest("[data-open-pick]")) openPick(); });
-renderMeChip();
-const tzSel = $("#viewTz");
-for (const z of ZONES) tzSel.add(new Option(z.city + " (" + z.pais + ")", z.tz));
-tzSel.value = viewTz;
-tzSel.onchange = () => { viewTz = tzSel.value; localStorage.setItem("equipo-dual:tz", viewTz); renderHeat(); renderBest(); };
+$("#whoChips").onclick = e => { const b = e.target.closest("button[data-n]"); if (b) setMe(b.dataset.n); };
+renderWho();
 
 /* ---------- pestañas ---------- */
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
   $("#tab-agenda").hidden = b.dataset.tab !== "agenda";
-  $("#tab-mine").hidden = b.dataset.tab !== "mine";
   $("#tab-docs").hidden = b.dataset.tab !== "docs";
-  $("#weekBar").hidden = b.dataset.tab === "docs";
   if (b.dataset.tab === "docs") loadDocs();
 });
 
@@ -405,87 +406,13 @@ async function loadWeek(){
   renderAll();
 }
 
-/* ---------- mi cuadrícula ---------- */
-function myTz(){ return TEAM.find(t => t.n === me)?.tz; }
-function renderMine(){
-  const has = !!me;
-  $("#myBody").hidden = !has;
-  $("#myLead").hidden = has;
-  $("#myTitle").textContent = has ? "Mi semana · " + me : "Mi semana";
-  if (!has) return;
-  const ok = !!rows[me];
-  $("#confirmBox").className = "confirm " + (ok ? "done" : "todo");
-  $("#confirmBox").innerHTML = ok
-    ? `✓ Semana confirmada${mine.size ? ` · ${mine.size} ${mine.size === 1 ? "hora ocupada" : "horas ocupadas"}` : " · libre en todas las franjas"}`
-    : `Aún no confirmas esta semana. Marca en naranja lo que tengas ocupado y pulsa <button class="btn pri" id="confirmBtn">Confirmar mi semana</button>`;
-  const tz = myTz();
-  $("#myZone").textContent = "hora de " + ZONES.find(z => z.tz === tz).city;
-  const nowH = Math.floor(Date.now() / 3600000);
-  let html = "<thead><tr><th></th>" + DAYS.map((d,i) => `<th class="day"><b>${d}</b>${dm(addDays(week,i))}</th>`).join("") + "</tr></thead><tbody>";
-  for (let h = H0; h <= H1; h++){
-    html += `<tr><th>${hh(h)}</th>`;
-    for (let i = 0; i < 6; i++){
-      const eh = utcHour(addDays(week, i), h, tz);
-      html += `<td data-h="${eh}" class="${mine.has(eh) ? "off" : "free"}${eh < nowH ? " past" : ""}"></td>`;
-    }
-    html += "</tr>";
-  }
-  $("#myGrid").innerHTML = html + "</tbody>";
-}
-
-// pintar arrastrando (ratón y táctil)
-let paint = null;
-const grid = $("#myGrid");
-function cellAt(e){ const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.tagName === "TD" && grid.contains(el) ? el : null; }
-// paint = true: marcar ocupado (naranja) · false: volver a disponible (verde)
-function applyCell(td){
-  const eh = +td.dataset.h;
-  if (paint) mine.add(eh); else mine.delete(eh);
-  td.classList.toggle("off", paint); td.classList.toggle("free", !paint);
-}
-grid.addEventListener("pointerdown", e => {
-  const td = cellAt(e); if (!td) return;
-  e.preventDefault(); paint = !td.classList.contains("off"); applyCell(td);
-  grid.setPointerCapture(e.pointerId);
-});
-grid.addEventListener("pointermove", e => { if (paint === null) return; const td = cellAt(e); if (td && td.classList.contains("off") !== paint) applyCell(td); });
-const endPaint = () => { if (paint === null) return; paint = null; changed(); };
-grid.addEventListener("pointerup", endPaint);
-grid.addEventListener("pointercancel", endPaint);
-
-let saveT = null;
-function changed(){
-  rows[me] = new Set(mine);   // cualquier cambio confirma la semana
-  renderMine(); renderHeat(); renderBest(); renderAnswered();
-  clearTimeout(saveT); status("Guardando…"); saveT = setTimeout(save, 600);
-}
-async function save(){
-  if (!sb || !me) return;
-  const { error } = await sb.from("disponibilidad").upsert({ persona: me, semana: weekKey(), bloqueos: [...mine].sort((a,b)=>a-b), actualizado: new Date().toISOString() });
-  status(error ? "No se guardó: " + error.message : "Guardado ✓", error ? "err" : "ok");
-}
-$("#myCard").addEventListener("click", e => { if (e.target.id === "confirmBtn") changed(); });
-$("#clearMine").onclick = () => { mine.clear(); changed(); };
-$("#copyPrev").onclick = async () => {
-  if (!sb || !me) return;
-  const prev = ymdStr(addDays(week, -7));
-  const { data, error } = await sb.from("disponibilidad").select("bloqueos").eq("persona", me).eq("semana", prev).maybeSingle();
-  if (error) return status("Error: " + error.message, "err");
-  if (!data) return status("No confirmaste la semana anterior.", "err");
-  mine = new Set(data.bloqueos.map(h => h + 168)); changed();
-};
-
 /* ---------- cruce ---------- */
-// horas disponibles de cada persona que confirmó: su cuadrícula (6:00–23:00, lun–sáb, en su hora) menos lo ocupado
+// cada persona que confirmó está disponible en toda la franja común, menos lo que marcó como ocupado
 function counts(){
-  const c = new Map();
+  const c = new Map(); const slots = [0,1,2,3,4,5].flatMap(daySlots);
   for (const [p, blocked] of Object.entries(rows)){
-    const tz = TEAM.find(t => t.n === p)?.tz; if (!tz) continue;
-    for (let i = 0; i < 6; i++) for (let h = H0; h <= H1; h++){
-      const eh = utcHour(addDays(week, i), h, tz);
-      if (blocked.has(eh)) continue;
-      if (!c.has(eh)) c.set(eh, []); c.get(eh).push(p);
-    }
+    if (!TEAM.some(t => t.n === p)) continue;
+    for (const eh of slots){ if (blocked.has(eh)) continue; if (!c.has(eh)) c.set(eh, []); c.get(eh).push(p); }
   }
   return c;
 }
@@ -498,63 +425,126 @@ function shade(n){
 }
 const confirmedNames = () => TEAM.map(t => t.n).filter(n => rows[n]);
 const pendingNames = () => TEAM.map(t => t.n).filter(n => !rows[n]);
-function renderHeat(){
-  const c = counts();
-  // rango de horas a mostrar en la zona elegida
-  // filas: las horas en que coinciden al menos 2 personas (o 6:00–22:00 si aún no hay cruce)
-  let lo = 99, hi = -1;
-  for (const [h, w] of c){ if (w.length < 2) continue; const l = localOf(h, viewTz); lo = Math.min(lo, l.h); hi = Math.max(hi, l.h); }
-  if (hi < 0){ lo = H0; hi = H1; }
-  let html = "<thead><tr><th></th>" + DAYS.map((d,i) => `<th class="day"><b>${d}</b>${dm(addDays(week,i))}</th>`).join("") + "</tr></thead><tbody>";
-  for (let h = lo; h <= hi; h++){
-    html += `<tr><th>${hh(h)}</th>`;
-    for (let i = 0; i < 6; i++){
-      const eh = utcHour(addDays(week, i), h, viewTz);
-      const n = (c.get(eh) || []).length;
-      html += `<td data-h="${eh}" style="${shade(n)}" class="${n === TOTAL ? "full" : ""}${selCell === eh ? " sel" : ""}" title="${n} de ${TOTAL}">${n || ""}</td>`;
-    }
-    html += "</tr>";
-  }
-  $("#heat").innerHTML = html + "</tbody>";
-  const pend = pendingNames();
-  $("#legend").innerHTML = "Personas disponibles: " + TEAM.map((t, i) => i + 1).map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") + ' &nbsp;<span class="sw" style="background:#fff;outline:3px solid var(--navy);outline-offset:-3px"></span> todo el equipo' +
-    (pend.length ? `<div style="width:100%;margin-top:4px;color:var(--amber)">Solo cuenta a quienes confirmaron la semana. Faltan por confirmar: ${pend.map(esc).join(", ")}</div>` : "");
-  renderDetail();
-}
-$("#heat").addEventListener("click", e => {
-  const td = e.target.closest("td"); if (!td) return;
-  selCell = +td.dataset.h; renderHeat();
-});
 function zoneLine(h0, h1){
   return ZONES.map(z => { const a = localOf(h0, z.tz), b = localOf(h1, z.tz);
     return `<span>${z.pais} <b>${a.h}:00–${b.h}:00</b></span>`; }).join("");
 }
-function renderDetail(){
+
+/* ---------- calendario único (equipo + mis bloqueos) ---------- */
+function renderCal(){
+  const c = counts(); const nowH = Math.floor(Date.now() / 3600000);
+  const cols = [0,1,2,3,4,5].map(daySlots);
+  const nRows = Math.max(...cols.map(x => x.length));
+  const others = ZONES.filter(z => z.tz !== viewTz);
+  let html = `<thead><tr><th class="hcol"><span>Hora de ${esc(cityOf(viewTz))}</span></th>` +
+    DAYS.map((d,i) => `<th class="day"><b>${d}</b>${dm(addDays(week,i))}</th>`).join("") + "</tr></thead><tbody>";
+  for (let r = 0; r < nRows; r++){
+    const ref = cols[0][r] ?? cols.find(x => x[r] != null)[r];
+    html += `<tr><th class="hcol"><b>${localOf(ref, viewTz).h}:00</b><small>${others.map(z => ABBR[z.tz] + " " + localOf(ref, z.tz).h).join(" · ")}</small></th>`;
+    for (let i = 0; i < 6; i++){
+      const eh = cols[i][r];
+      if (eh == null){ html += "<td class=\"na\"></td>"; continue; }
+      const n = (c.get(eh) || []).length;
+      const busy = me && mine.has(eh);
+      const cls = [busy ? "mbusy" : "", n === TOTAL ? "full" : "", selCell === eh ? "sel" : "", eh < nowH ? "past" : "", me ? "edit" : ""].join(" ");
+      html += `<td data-h="${eh}" class="${cls}" style="${busy ? "" : shade(n)}"><b>${n}</b><small>/${TOTAL}</small>${busy ? '<em>✕ Ocupado</em>' : ""}</td>`;
+    }
+    html += "</tr>";
+  }
+  $("#cal").innerHTML = html + "</tbody>";
+
+  // ayuda, herramientas y confirmación
+  $("#calTools").hidden = !me;
+  $("#calHelp").innerHTML = me
+    ? `Estás marcando como <b>${esc(me)}</b>. Toca o arrastra las horas en que <b>no puedes</b>: quedan en <b style="color:#C85F0F">naranja</b>. Toca otra vez para liberarlas. Se guarda solo. El número es cuántos del equipo pueden.`
+    : `Cada casilla dice cuántas personas del equipo pueden a esa hora (la franja va de las 6:00 de México a las 23:00 de Madrid). Toca una casilla para ver quiénes. <b>Para marcar tu disponibilidad, toca tu nombre arriba.</b>`;
+  const cb = $("#confirmBox");
+  if (!me){ cb.hidden = true; }
+  else {
+    const ok = !!rows[me]; cb.hidden = false;
+    cb.className = "confirm " + (ok ? "done" : "todo");
+    const nb = [...mine].filter(h => c.has(h) || cols.some(x => x.includes(h))).length;
+    cb.innerHTML = ok
+      ? `✓ Tu semana está confirmada · ${nb ? `${nb} ${nb === 1 ? "hora ocupada" : "horas ocupadas"}` : "libre en toda la franja"}`
+      : `Aún no confirmas esta semana. Marca en naranja lo que tengas ocupado, o si puedes en toda la franja pulsa <button class="btn pri" id="confirmBtn" type="button">Confirmar: estoy libre</button>`;
+  }
+  const pend = pendingNames();
+  $("#legend").innerHTML = "Personas disponibles: " + TEAM.map((t, i) => i + 1).map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") +
+    ' &nbsp;<span class="sw" style="background:#fff;outline:3px solid var(--navy);outline-offset:-3px"></span> todo el equipo' +
+    (me ? ' &nbsp;<span class="sw" style="background:#E8731A;border-color:#C85F0F"></span> tú: ocupado' : "") +
+    (pend.length ? `<div style="width:100%;margin-top:4px;color:#8A4B0F">Solo cuenta a quienes confirmaron la semana. Faltan: ${pend.map(esc).join(", ")}</div>` : "");
+  renderDetail(c);
+}
+function renderDetail(c = counts()){
   const d = $("#detail");
-  if (selCell === null){ d.innerHTML = ""; return; }
-  const who = (counts().get(selCell) || []);
+  if (selCell === null){ d.innerHTML = '<span class="hint">Toca una casilla para ver quiénes pueden a esa hora.</span>'; return; }
+  const who = c.get(selCell) || [];
   const busy = confirmedNames().filter(n => !who.includes(n));
   const pend = pendingNames();
   const l = localOf(selCell, viewTz);
-  d.innerHTML = `<b>${DAYS[(new Date(Date.UTC(l.y,l.m-1,l.d)).getUTCDay()+6)%7] || "Dom"} ${l.d} ${MESES[l.m-1]}, ${l.h}:00</b> · ` +
+  d.innerHTML = `<b>${dowOf(l)} ${l.d} ${MESES[l.m-1]}</b> · <span class="zones">${zoneLine(selCell, selCell + 1)}</span><br>` +
     `<span style="color:var(--green)">✓ Pueden: ${who.length ? who.map(esc).join(", ") : "nadie"}</span>` +
-    (busy.length ? ` · <span style="color:var(--amber)">✕ Ocupados: ${busy.map(esc).join(", ")}</span>` : "") +
-    (pend.length ? ` · <span style="color:var(--slate)">Sin confirmar: ${pend.map(esc).join(", ")}</span>` : "") +
-    `<div class="best" style="margin-top:6px"><div class="zones" style="font-size:13px;color:var(--slate)">${zoneLine(selCell, selCell + 1)}</div></div>`;
+    (busy.length ? ` · <span style="color:#C85F0F">✕ Ocupados: ${busy.map(esc).join(", ")}</span>` : "") +
+    (pend.length ? ` · <span style="color:var(--slate)">Sin confirmar: ${pend.map(esc).join(", ")}</span>` : "");
 }
 
+// tocar / arrastrar: con nombre marca ocupado; sin nombre solo muestra quiénes
+let paint = null, moved = false;
+const cal = $("#cal");
+function cellAt(e){ const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("td[data-h]"); return el && cal.contains(el) ? el : null; }
+function applyCell(td){
+  const eh = +td.dataset.h;
+  if (paint) mine.add(eh); else mine.delete(eh);
+  td.classList.toggle("mbusy", paint);
+  td.style.cssText = paint ? "" : shade(+td.querySelector("b").textContent);
+  td.querySelector("em")?.remove(); if (paint) td.insertAdjacentHTML("beforeend", "<em>✕ Ocupado</em>");
+}
+cal.addEventListener("pointerdown", e => {
+  const td = cellAt(e); if (!td) return;
+  selCell = +td.dataset.h;
+  if (!me){ renderCal(); return; }
+  e.preventDefault(); moved = false; paint = !td.classList.contains("mbusy"); applyCell(td);
+  cal.setPointerCapture(e.pointerId);
+});
+cal.addEventListener("pointermove", e => { if (paint === null) return; const td = cellAt(e); if (td && td.classList.contains("mbusy") !== paint){ moved = true; applyCell(td); } });
+const endPaint = () => { if (paint === null) return; paint = null; changed(); };
+cal.addEventListener("pointerup", endPaint);
+cal.addEventListener("pointercancel", endPaint);
+
+let saveT = null;
+function changed(){
+  rows[me] = new Set(mine);   // cualquier cambio confirma la semana
+  renderAll();
+  clearTimeout(saveT); status("Guardando…"); saveT = setTimeout(save, 600);
+}
+async function save(){
+  if (!sb || !me) return;
+  const { error } = await sb.from("disponibilidad").upsert({ persona: me, semana: weekKey(), bloqueos: [...mine].sort((a,b)=>a-b), actualizado: new Date().toISOString() });
+  status(error ? "No se guardó: " + error.message : "Guardado ✓", error ? "err" : "ok");
+}
+$("#calCard").addEventListener("click", e => { if (e.target.id === "confirmBtn") changed(); });
+$("#clearMine").onclick = () => { mine.clear(); changed(); };
+$("#copyPrev").onclick = async () => {
+  if (!sb || !me) return;
+  const prev = ymdStr(addDays(week, -7));
+  const { data, error } = await sb.from("disponibilidad").select("bloqueos").eq("persona", me).eq("semana", prev).maybeSingle();
+  if (error) return status("Error: " + error.message, "err");
+  if (!data) return status("No confirmaste la semana anterior.", "err");
+  mine = new Set(data.bloqueos.map(h => h + 168)); changed();
+};
+
+/* ---------- resumen ---------- */
 function renderBest(){
   const c = counts(); const ul = $("#best"); const head = $("#sumHead");
   const hours = [...c.keys()].sort((a,b) => a-b);
   const pend = pendingNames();
   const pendLine = pend.length ? `<span class="pend">⏳ Faltan por confirmar su semana: <b>${pend.map(esc).join(", ")}</b></span>` : "";
   if (!hours.length){
-    head.innerHTML = `<span class="big">Todavía nadie ha confirmado esta semana</span>Entra a <b>Mi disponibilidad</b>, marca en naranja lo que tengas ocupado y confirma.${pendLine}`;
+    head.innerHTML = `<span class="big">Todavía nadie ha confirmado esta semana</span>Toca tu nombre arriba y marca en el calendario lo que tengas ocupado.${pendLine}`;
     ul.innerHTML = ""; return;
   }
   const key = h => (c.get(h) || []).slice().sort().join("|");
-  // bloques consecutivos con el mismo grupo de personas
-  const blocks = [];
+  const blocks = [];   // bloques consecutivos con el mismo grupo de personas
   for (const h of hours){
     const last = blocks[blocks.length - 1];
     if (last && last.h1 === h && last.k === key(h)) last.h1 = h + 1;
@@ -577,12 +567,11 @@ function renderBest(){
       `Las mejores opciones reúnen a <b>${maxN} de ${TOTAL}</b>. En cada una se indica quién faltaría.${pendLine}`;
   ul.innerHTML = top.map(b => {
     const l = localOf(b.h0, viewTz);
-    const dow = DAYS[(new Date(Date.UTC(l.y,l.m-1,l.d)).getUTCDay()+6)%7] || "Dom";
     const busy = confirmedNames().filter(n => !b.who.includes(n));
     const dur = b.h1 - b.h0;
     return `<li class="${b.who.length === TOTAL ? "full" : ""}">
       <div class="n">${b.who.length}<small>de ${TOTAL}</small></div>
-      <div class="when">${dow} ${l.d} ${MESES[l.m-1]} · ${dur} ${dur === 1 ? "hora" : "horas"}</div>
+      <div class="when">${dowOf(l)} ${l.d} ${MESES[l.m-1]} · ${dur} ${dur === 1 ? "hora" : "horas"}</div>
       <div class="zones">${zoneLine(b.h0, b.h1)}</div>
       ${busy.length ? `<div class="miss">No puede: ${busy.map(esc).join(", ")}</div>` : ""}
       ${pend.length ? `<div class="miss" style="color:var(--slate)">Sin confirmar: ${pend.map(esc).join(", ")}</div>` : ""}
@@ -595,7 +584,7 @@ function renderAnswered(){
     return `<span class="chip ${ok ? "ok" : ""}">${ok ? "✓ " : "⏳ "}${esc(t.n)}</span>`;
   }).join("");
 }
-function renderAll(){ renderMine(); renderHeat(); renderBest(); renderAnswered(); }
+function renderAll(){ renderCal(); renderBest(); renderAnswered(); }
 
 /* ---------- documentos ---------- */
 let docs = [], comments = {}, openComs = new Set(), confirmDel = null;
