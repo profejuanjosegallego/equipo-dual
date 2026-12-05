@@ -196,6 +196,12 @@ table.cal td.past{opacity:.45}
 table.cal td.na{background:none;border:0;cursor:default}
 .detail{line-height:1.6}
 .detail .zones{display:inline-flex;gap:12px;flex-wrap:wrap;color:var(--slate);font-size:13px}
+.conv{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--ink)}
+.conv .ci{display:inline-flex;align-items:center;gap:8px}
+.conv .ci i{display:inline-block;width:28px;height:18px;border-radius:5px}
+.conv .ci.eq i{background:#F1F5FB;border:1px solid #C9D6EA;border-left:6px solid var(--navy)}
+.conv .ci.co i{background:#FEF6EC;border:1px solid #F0D9BD;border-left:6px solid var(--amber)}
+.conv .ci.eq b{color:var(--navy)} .conv .ci.co b{color:#B4610F}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -258,7 +264,13 @@ table.cal td.na{background:none;border:0;cursor:default}
   <!-- DOCUMENTOS -->
   <section id="tab-docs" hidden>
     <div class="addbar">
-      <h2>Documentos del proyecto</h2>
+      <div>
+        <h2>Documentos del proyecto</h2>
+        <div class="conv">
+          <span class="ci eq"><i></i><b>Azul:</b> lo entrega el equipo consultor</span>
+          <span class="ci co"><i></i><b>Naranja:</b> lo envía COSAC (SEP)</span>
+        </div>
+      </div>
       <button class="btn amber" id="addToggle" type="button">＋ Agregar documento o enlace</button>
     </div>
     <div class="card" id="addCard" hidden style="margin-top:14px">
