@@ -5,7 +5,7 @@
 create table if not exists public.disponibilidad (
   persona     text        not null,
   semana      date        not null,             -- lunes de la semana
-  slots       jsonb       not null default '[]', -- horas UTC disponibles (epoch en horas)
+  bloqueos    jsonb       not null default '[]', -- horas UTC OCUPADAS (epoch en horas); el resto de la cuadrícula es disponible
   actualizado timestamptz not null default now(),
   primary key (persona, semana)
 );

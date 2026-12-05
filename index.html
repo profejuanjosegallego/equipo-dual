@@ -56,12 +56,21 @@ table.grid th{font-size:12px;font-weight:600;color:var(--slate);padding:2px 4px;
 table.grid th.day{min-width:84px}
 table.grid th.day b{display:block;color:var(--navy);font-size:13px}
 table.grid td{height:28px;min-width:84px;border-radius:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:center;font-size:12px;font-weight:600}
-table.grid td.on{background:var(--blue);border-color:var(--blue);color:#fff}
-table.grid td.on::after{content:"✓"}
+table.grid td.free{background:#E3F1E4;border-color:#B5D8B7;color:var(--green)}
+table.grid td.free::after{content:"✓"}
+table.grid td.off{background:#E8731A;border-color:#C85F0F;color:#fff;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.18) 6px 12px)}
+table.grid td.off::after{content:"✕ Ocupado";font-size:11px;letter-spacing:.02em}
+#myGrid td{min-width:92px}
+.mylegend{display:flex;gap:16px;font-size:13px;color:var(--slate);margin:4px 0 10px;flex-wrap:wrap}
+.mylegend span{display:inline-flex;align-items:center;gap:6px}
+.mylegend i{display:inline-block;width:34px;height:18px;border-radius:4px;font-style:normal;font-size:11px;text-align:center;line-height:18px;font-weight:700}
+.confirm{border-radius:8px;padding:10px 14px;font-size:14px;margin:10px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.confirm.todo{background:var(--cream);border:1px solid #F0D9BD;color:#8A4B0F}
+.confirm.done{background:var(--greenbg);border:1px solid #BFDCC0;color:var(--green);font-weight:600}
 table.grid td.past{opacity:.45}
 table.heat td{cursor:default}
-table.heat td.full{outline:2px solid var(--amber);outline-offset:-2px}
-table.heat td.sel{box-shadow:0 0 0 3px var(--amber)}
+table.heat td.full{outline:3px solid var(--navy);outline-offset:-3px}
+table.heat td.sel{box-shadow:0 0 0 3px var(--blue)}
 .legend{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--slate);flex-wrap:wrap}
 .legend span.sw{width:22px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
 .people{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -71,7 +80,7 @@ table.heat td.sel{box-shadow:0 0 0 3px var(--amber)}
 .best li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .best .n{grid-row:span 2;font:700 22px Georgia,serif;color:var(--navy);text-align:center;min-width:52px}
 .best .n small{display:block;font:600 11px "Segoe UI",sans-serif;color:var(--slate)}
-.best li.full{border-color:var(--amber);background:var(--cream)}
+.best li.full{border-color:#8FC493;background:var(--greenbg)}
 .best .when{font-weight:700;color:var(--navy)}
 .best .zones{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--slate)}
 .best .zones b{color:var(--ink)}
@@ -88,7 +97,15 @@ form.up label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--na
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;padding:2px 7px;margin-right:8px;vertical-align:3px;color:#fff;background:var(--slate)}
 .tag.pdf{background:var(--red)} .tag.word{background:var(--blue)} .tag.video{background:var(--amber)} .tag.web{background:#1E8A7A} .tag.ppt{background:#6C5BA8} .tag.excel{background:var(--green)}
 .doc.t-video{border-left-color:var(--amber)} .doc.t-web{border-left-color:#1E8A7A} .doc.t-pdf{border-left-color:var(--red)} .doc.t-ppt{border-left-color:#6C5BA8}
-.doc .obj{white-space:pre-line}
+.doc .from{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.doc .from .who{font-weight:700;color:var(--navy);font-size:15px}
+.doc .from .who::before{content:"Enviado por ";font-weight:400;color:var(--slate)}
+.doc .from .when{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:var(--navy)}
+.doc .from .tag{margin:0 0 0 auto;vertical-align:0}
+.doc h3{font-size:17px;line-height:1.35}
+.doc .sum{margin:6px 0 4px;color:var(--ink);white-space:pre-line}
+.doc .meta{margin-bottom:10px}
+.addbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 input[type=text],input[type=search],input[type=url],input[type=date],textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
 textarea{resize:vertical;min-height:64px}
 input[type=file]{font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:6px;background:#fff;width:100%}
@@ -148,13 +165,18 @@ footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
     <div class="cols">
       <div>
         <div class="card" id="myCard">
-          <h2>Mis franjas disponibles</h2>
-          <p class="lead" id="myLead">Elige tu nombre arriba para marcar tus horas.</p>
+          <h2>Mi semana</h2>
+          <p class="lead" id="myLead">Elige tu nombre arriba para marcar tu semana.</p>
           <div id="myBody" hidden>
-            <p class="hint">Haz clic o arrastra sobre las horas en que puedes reunirte. Se guarda solo. Las horas están en <b id="myZone"></b>.</p>
+            <p class="lead">Todo empieza en <b style="color:var(--green)">verde: disponible</b>. Haz clic o arrastra sobre las horas en que <b>no puedes</b> y quedan en <b style="color:#C85F0F">naranja: ocupado</b>. Haz clic otra vez para liberarlas. Se guarda solo. Horas en <b id="myZone"></b>.</p>
+            <div class="mylegend">
+              <span><i style="background:#E3F1E4;border:1px solid #B5D8B7;color:var(--green)">✓</i> Disponible</span>
+              <span><i style="background:#E8731A;color:#fff">✕</i> Ocupado</span>
+            </div>
+            <div id="confirmBox" class="confirm"></div>
             <div class="row" style="gap:8px;margin:6px 0 10px">
-              <button class="btn" id="copyPrev">Copiar la semana anterior</button>
-              <button class="btn link danger" id="clearMine">Borrar todo</button>
+              <button class="btn" id="copyPrev">Copiar lo ocupado de la semana anterior</button>
+              <button class="btn link" id="clearMine">Dejar todo disponible</button>
             </div>
             <div class="gridwrap"><table class="grid" id="myGrid"></table></div>
           </div>
@@ -181,7 +203,7 @@ footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
           <ul class="best" id="best"></ul>
         </div>
         <div class="card">
-          <h3 style="font-size:17px">¿Quién ya marcó esta semana?</h3>
+          <h3 style="font-size:17px">¿Quién ya confirmó esta semana?</h3>
           <div class="people" id="answered"></div>
         </div>
       </div>
@@ -190,9 +212,13 @@ footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
 
   <!-- DOCUMENTOS -->
   <section id="tab-docs" hidden>
-    <div class="card">
-      <h2>Agregar un documento o enlace</h2>
-      <p class="lead">Comparte lo que presentaste, lo que nos enviaron o un video útil. Archivos de hasta 50 MB.</p>
+    <div class="addbar">
+      <h2>Documentos del proyecto</h2>
+      <button class="btn amber" id="addToggle" type="button">＋ Agregar documento o enlace</button>
+    </div>
+    <div class="card" id="addCard" hidden style="margin-top:14px">
+      <h2 style="font-size:19px">Agregar un documento o enlace</h2>
+      <p class="lead">Archivos de hasta 50 MB. Para videos o archivos grandes, usa un enlace.</p>
       <form class="up" id="upForm" style="margin-top:14px">
         <div class="full kind" role="radiogroup" aria-label="Tipo">
           <label><input type="radio" name="kind" value="file" checked> Subir archivo</label>
@@ -201,9 +227,9 @@ footer{color:var(--slate);font-size:12px;text-align:center;padding:0 0 30px}
         <label>Nombre<input type="text" id="dNombre" required maxlength="160" placeholder="Ej.: Hoja de ruta en cifras"></label>
         <label id="fileBox">Archivo<input type="file" id="dFile" required></label>
         <label id="linkBox" hidden>Enlace<input type="url" id="dLink" placeholder="https://…"></label>
-        <label>Compartido por<input type="text" id="dAutor" maxlength="120" list="teamList" placeholder="Quién lo envió o presentó"></label>
-        <label>Fecha en que se compartió<input type="date" id="dFecha"></label>
-        <label class="full">Objetivo y descripción<textarea id="dObj" maxlength="3000" placeholder="¿Qué contiene y para qué nos sirve?"></textarea></label>
+        <label>Enviado por<input type="text" id="dAutor" maxlength="120" list="teamList" placeholder="Quién lo envió o presentó"></label>
+        <label>Fecha en que se envió<input type="date" id="dFecha"></label>
+        <label class="full">Resumen: qué contiene y para qué sirve<textarea id="dObj" maxlength="1000" placeholder="Dos o tres frases claras"></textarea></label>
         <datalist id="teamList"></datalist>
         <div class="full row" style="align-items:center">
           <button class="btn pri" type="submit" id="upBtn">Subir documento</button>
@@ -227,13 +253,13 @@ const SUPABASE_URL = "https://yfwopydqcbyvxhtkxmdm.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlmd29weWRxY2J5dnhodGt4bWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzA4NTQsImV4cCI6MjExMjA0Njg1NH0.JgCXXqLLo1OUTCq3lFw2xUuadZEU41Eh2UUXdShlssk";
 
 const TEAM = [
-  {n:"Javier",          pais:"Uruguay",  tz:"America/Montevideo"},
-  {n:"José Pedro",      pais:"Uruguay",  tz:"America/Montevideo"},
-  {n:"Carlos Verano",   pais:"España",   tz:"Europe/Madrid"},
-  {n:"Elian",           pais:"Colombia", tz:"America/Bogota"},
-  {n:"Juan José",       pais:"Colombia", tz:"America/Bogota"},
-  {n:"Carlos Villegas", pais:"México",   tz:"America/Mexico_City"},
-  {n:"Cosac",           pais:"México",   tz:"America/Mexico_City"},
+  {n:"Javier Lasida",      pais:"Uruguay",  tz:"America/Montevideo"},
+  {n:"José Pedro Alberti", pais:"Uruguay",  tz:"America/Montevideo"},
+  {n:"Carlos Verano",      pais:"España",   tz:"Europe/Madrid"},
+  {n:"Luz Eliana Cortés",  pais:"Colombia", tz:"America/Bogota"},
+  {n:"Juan José Gallego",  pais:"Colombia", tz:"America/Bogota"},
+  {n:"Carlos Villegas",    pais:"México",   tz:"America/Mexico_City"},
+  {n:"COSAC (SEP)",        pais:"México",   tz:"America/Mexico_City"},
 ];
 const ZONES = [
   {pais:"México",   tz:"America/Mexico_City", city:"Ciudad de México"},
@@ -281,8 +307,8 @@ let me = localStorage.getItem("equipo-dual:me") || "";
 if (!TEAM.some(t => t.n === me)) me = "";
 let viewTz = localStorage.getItem("equipo-dual:tz") || (TEAM.find(t => t.n === me)?.tz) || (ZONES.some(z => z.tz === browserTz) ? browserTz : "America/Bogota");
 let week = mondayOf(viewTz);
-let rows = {};          // persona -> Set(epoch hours) de la semana mostrada
-let mine = new Set();
+let rows = {};          // persona que confirmó la semana -> Set(horas UTC ocupadas)
+let mine = new Set();   // mis horas ocupadas
 let selCell = null;
 
 /* ---------- selector de persona ---------- */
@@ -322,9 +348,9 @@ async function loadWeek(){
   rows = {}; mine = new Set(); selCell = null;
   if (sb){
     status("Cargando…");
-    const { data, error } = await sb.from("disponibilidad").select("persona,slots").eq("semana", weekKey());
+    const { data, error } = await sb.from("disponibilidad").select("persona,bloqueos").eq("semana", weekKey());
     if (error){ status("No se pudo cargar: " + error.message, "err"); }
-    else { for (const r of data) rows[r.persona] = new Set(r.slots); status(""); }
+    else { for (const r of data) rows[r.persona] = new Set(r.bloqueos); status(""); }
   }
   mine = new Set(rows[me] || []);
   renderAll();
@@ -335,9 +361,14 @@ function myTz(){ return TEAM.find(t => t.n === me)?.tz; }
 function renderMine(){
   const has = !!me;
   $("#myBody").hidden = !has;
-  $("#myLead").textContent = has ? "Marca las horas en que puedes reunirte esta semana." : "Elige tu nombre arriba para marcar tus horas.";
+  $("#myLead").hidden = has;
   $("#meTz").textContent = has ? "hora de " + ZONES.find(z => z.tz === myTz()).city : "";
   if (!has) return;
+  const ok = !!rows[me];
+  $("#confirmBox").className = "confirm " + (ok ? "done" : "todo");
+  $("#confirmBox").innerHTML = ok
+    ? `✓ Semana confirmada${mine.size ? ` · ${mine.size} ${mine.size === 1 ? "hora ocupada" : "horas ocupadas"}` : " · libre en todas las franjas"}`
+    : `Aún no confirmas esta semana. Marca en naranja lo que tengas ocupado y pulsa <button class="btn pri" id="confirmBtn">Confirmar mi semana</button>`;
   const tz = myTz();
   $("#myZone").textContent = "hora de " + ZONES.find(z => z.tz === tz).city;
   const nowH = Math.floor(Date.now() / 3600000);
@@ -346,7 +377,7 @@ function renderMine(){
     html += `<tr><th>${hh(h)}</th>`;
     for (let i = 0; i < 6; i++){
       const eh = utcHour(addDays(week, i), h, tz);
-      html += `<td data-h="${eh}" class="${mine.has(eh) ? "on" : ""}${eh < nowH ? " past" : ""}"></td>`;
+      html += `<td data-h="${eh}" class="${mine.has(eh) ? "off" : "free"}${eh < nowH ? " past" : ""}"></td>`;
     }
     html += "</tr>";
   }
@@ -357,60 +388,74 @@ function renderMine(){
 let paint = null;
 const grid = $("#myGrid");
 function cellAt(e){ const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.tagName === "TD" && grid.contains(el) ? el : null; }
+// paint = true: marcar ocupado (naranja) · false: volver a disponible (verde)
 function applyCell(td){
   const eh = +td.dataset.h;
   if (paint) mine.add(eh); else mine.delete(eh);
-  td.classList.toggle("on", paint);
+  td.classList.toggle("off", paint); td.classList.toggle("free", !paint);
 }
 grid.addEventListener("pointerdown", e => {
   const td = cellAt(e); if (!td) return;
-  e.preventDefault(); paint = !td.classList.contains("on"); applyCell(td);
+  e.preventDefault(); paint = !td.classList.contains("off"); applyCell(td);
   grid.setPointerCapture(e.pointerId);
 });
-grid.addEventListener("pointermove", e => { if (paint === null) return; const td = cellAt(e); if (td && td.classList.contains("on") !== paint) applyCell(td); });
+grid.addEventListener("pointermove", e => { if (paint === null) return; const td = cellAt(e); if (td && td.classList.contains("off") !== paint) applyCell(td); });
 const endPaint = () => { if (paint === null) return; paint = null; changed(); };
 grid.addEventListener("pointerup", endPaint);
 grid.addEventListener("pointercancel", endPaint);
 
 let saveT = null;
 function changed(){
-  rows[me] = new Set(mine);
-  renderHeat(); renderBest(); renderAnswered();
+  rows[me] = new Set(mine);   // cualquier cambio confirma la semana
+  renderMine(); renderHeat(); renderBest(); renderAnswered();
   clearTimeout(saveT); status("Guardando…"); saveT = setTimeout(save, 600);
 }
 async function save(){
   if (!sb || !me) return;
-  const { error } = await sb.from("disponibilidad").upsert({ persona: me, semana: weekKey(), slots: [...mine].sort((a,b)=>a-b), actualizado: new Date().toISOString() });
+  const { error } = await sb.from("disponibilidad").upsert({ persona: me, semana: weekKey(), bloqueos: [...mine].sort((a,b)=>a-b), actualizado: new Date().toISOString() });
   status(error ? "No se guardó: " + error.message : "Guardado ✓", error ? "err" : "ok");
 }
-$("#clearMine").onclick = () => { mine.clear(); renderMine(); changed(); };
+$("#myCard").addEventListener("click", e => { if (e.target.id === "confirmBtn") changed(); });
+$("#clearMine").onclick = () => { mine.clear(); changed(); };
 $("#copyPrev").onclick = async () => {
   if (!sb || !me) return;
   const prev = ymdStr(addDays(week, -7));
-  const { data, error } = await sb.from("disponibilidad").select("slots").eq("persona", me).eq("semana", prev).maybeSingle();
+  const { data, error } = await sb.from("disponibilidad").select("bloqueos").eq("persona", me).eq("semana", prev).maybeSingle();
   if (error) return status("Error: " + error.message, "err");
-  if (!data || !data.slots.length) return status("No marcaste horas la semana anterior.", "err");
-  mine = new Set(data.slots.map(h => h + 168)); renderMine(); changed();
+  if (!data) return status("No confirmaste la semana anterior.", "err");
+  mine = new Set(data.bloqueos.map(h => h + 168)); changed();
 };
 
 /* ---------- cruce ---------- */
+// horas disponibles de cada persona que confirmó: su cuadrícula (6:00–23:00, lun–sáb, en su hora) menos lo ocupado
 function counts(){
   const c = new Map();
-  for (const [p, set] of Object.entries(rows)) for (const h of set) { if (!c.has(h)) c.set(h, []); c.get(h).push(p); }
+  for (const [p, blocked] of Object.entries(rows)){
+    const tz = TEAM.find(t => t.n === p)?.tz; if (!tz) continue;
+    for (let i = 0; i < 6; i++) for (let h = H0; h <= H1; h++){
+      const eh = utcHour(addDays(week, i), h, tz);
+      if (blocked.has(eh)) continue;
+      if (!c.has(eh)) c.set(eh, []); c.get(eh).push(p);
+    }
+  }
   return c;
 }
 function shade(n){
   if (!n) return "background:var(--bg)";
-  const t = n / TOTAL; // azul claro -> marino
-  const a = [220,232,245], b = [10,38,71];
+  const t = n / TOTAL; // verde claro -> verde intenso
+  const a = [234,244,234], b = [27,94,32];
   const rgb = a.map((v,i) => Math.round(v + (b[i]-v) * Math.min(1, t * 1.05)));
-  return `background:rgb(${rgb});border-color:rgb(${rgb});color:${t >= .5 ? "#fff" : "var(--navy)"}`;
+  return `background:rgb(${rgb});border-color:rgb(${rgb});color:${t >= .5 ? "#fff" : "var(--green)"}`;
 }
+const confirmedNames = () => TEAM.map(t => t.n).filter(n => rows[n]);
+const pendingNames = () => TEAM.map(t => t.n).filter(n => !rows[n]);
 function renderHeat(){
   const c = counts();
   // rango de horas a mostrar en la zona elegida
-  let lo = H0, hi = H1;
-  for (const h of c.keys()){ const l = localOf(h, viewTz); lo = Math.min(lo, l.h); hi = Math.max(hi, l.h); }
+  // filas: las horas en que coinciden al menos 2 personas (o 6:00–22:00 si aún no hay cruce)
+  let lo = 99, hi = -1;
+  for (const [h, w] of c){ if (w.length < 2) continue; const l = localOf(h, viewTz); lo = Math.min(lo, l.h); hi = Math.max(hi, l.h); }
+  if (hi < 0){ lo = H0; hi = H1; }
   let html = "<thead><tr><th></th>" + DAYS.map((d,i) => `<th class="day"><b>${d}</b>${dm(addDays(week,i))}</th>`).join("") + "</tr></thead><tbody>";
   for (let h = lo; h <= hi; h++){
     html += `<tr><th>${hh(h)}</th>`;
@@ -422,7 +467,9 @@ function renderHeat(){
     html += "</tr>";
   }
   $("#heat").innerHTML = html + "</tbody>";
-  $("#legend").innerHTML = "Personas disponibles: " + [1,2,3,4,5,6,7].map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") + ' &nbsp;<span class="sw" style="background:#fff;outline:2px solid var(--amber);outline-offset:-2px"></span> todo el equipo';
+  const pend = pendingNames();
+  $("#legend").innerHTML = "Personas disponibles: " + [1,2,3,4,5,6,7].map(n => `<span class="sw" style="${shade(n)}"></span>${n}`).join(" ") + ' &nbsp;<span class="sw" style="background:#fff;outline:3px solid var(--navy);outline-offset:-3px"></span> todo el equipo' +
+    (pend.length ? `<div style="width:100%;margin-top:4px;color:var(--amber)">Solo cuenta a quienes confirmaron la semana. Faltan por confirmar: ${pend.map(esc).join(", ")}</div>` : "");
   renderDetail();
 }
 $("#heat").addEventListener("click", e => {
@@ -437,18 +484,20 @@ function renderDetail(){
   const d = $("#detail");
   if (selCell === null){ d.innerHTML = ""; return; }
   const who = (counts().get(selCell) || []);
-  const miss = TEAM.map(t => t.n).filter(n => !who.includes(n));
+  const busy = confirmedNames().filter(n => !who.includes(n));
+  const pend = pendingNames();
   const l = localOf(selCell, viewTz);
   d.innerHTML = `<b>${DAYS[(new Date(Date.UTC(l.y,l.m-1,l.d)).getUTCDay()+6)%7] || "Dom"} ${l.d} ${MESES[l.m-1]}, ${l.h}:00</b> · ` +
-    `<span style="color:var(--green)">Pueden: ${who.length ? who.map(esc).join(", ") : "nadie"}</span>` +
-    (miss.length ? ` · <span style="color:var(--red)">No pueden o no han marcado: ${miss.map(esc).join(", ")}</span>` : "") +
+    `<span style="color:var(--green)">✓ Pueden: ${who.length ? who.map(esc).join(", ") : "nadie"}</span>` +
+    (busy.length ? ` · <span style="color:var(--amber)">✕ Ocupados: ${busy.map(esc).join(", ")}</span>` : "") +
+    (pend.length ? ` · <span style="color:var(--slate)">Sin confirmar: ${pend.map(esc).join(", ")}</span>` : "") +
     `<div class="best" style="margin-top:6px"><div class="zones" style="font-size:13px;color:var(--slate)">${zoneLine(selCell, selCell + 1)}</div></div>`;
 }
 
 function renderBest(){
   const c = counts(); const ul = $("#best");
   const hours = [...c.keys()].sort((a,b) => a-b);
-  if (!hours.length){ ul.innerHTML = '<li style="display:block" class="hint">Todavía nadie ha marcado horas esta semana.</li>'; return; }
+  if (!hours.length){ ul.innerHTML = '<li style="display:block" class="hint">Todavía nadie ha confirmado esta semana.</li>'; return; }
   const key = h => (c.get(h) || []).slice().sort().join("|");
   // bloques consecutivos con el mismo grupo de personas
   const blocks = [];
@@ -464,19 +513,19 @@ function renderBest(){
   ul.innerHTML = top.map(b => {
     const l = localOf(b.h0, viewTz);
     const dow = DAYS[(new Date(Date.UTC(l.y,l.m-1,l.d)).getUTCDay()+6)%7] || "Dom";
-    const miss = TEAM.map(t => t.n).filter(n => !b.who.includes(n));
+    const miss = confirmedNames().filter(n => !b.who.includes(n));
     const dur = b.h1 - b.h0;
     return `<li class="${b.who.length === TOTAL ? "full" : ""}">
       <div class="n">${b.who.length}<small>de ${TOTAL}</small></div>
       <div class="when">${dow} ${l.d} ${MESES[l.m-1]} · ${dur} h</div>
       <div class="zones">${zoneLine(b.h0, b.h1)}</div>
-      ${miss.length ? `<div class="miss">Faltan: ${miss.map(esc).join(", ")}</div>` : ""}
+      ${miss.length ? `<div class="miss">Ocupados: ${miss.map(esc).join(", ")}</div>` : ""}
     </li>`;
   }).join("");
 }
 function renderAnswered(){
   $("#answered").innerHTML = TEAM.map(t => {
-    const ok = rows[t.n] && rows[t.n].size;
+    const ok = !!rows[t.n];
     return `<span class="chip ${ok ? "ok" : ""}">${ok ? "✓ " : ""}${esc(t.n)}</span>`;
   }).join("");
 }
@@ -534,9 +583,10 @@ function renderDocs(){
     const when = d.enviado ? fmtDate(d.enviado + "T12:00:00") : "";
     const src = d.archivo ? [d.archivo_nombre, fmtSize(d.tamano)].filter(Boolean).join(" · ") : hostOf(d.enlace);
     return `<article class="doc t-${t.k}" data-id="${d.id}">
-      <h3><span class="tag ${t.k}">${t.l}</span>${esc(d.nombre)}</h3>
-      <div class="meta">Compartido por <b>${esc(d.autor || "—")}</b>${when ? " · " + when : ""}${src ? " · " + esc(src) : ""}</div>
-      ${d.objetivo ? `<div class="obj"><b>Objetivo y descripción</b>${esc(d.objetivo)}</div>` : '<div class="obj"></div>'}
+      <div class="from"><span class="who">${esc(d.autor || "—")}</span><span class="when">${when || "Sin fecha"}</span><span class="tag ${t.k}">${t.l}</span></div>
+      <h3>${esc(d.nombre)}</h3>
+      ${d.objetivo ? `<p class="sum">${esc(d.objetivo)}</p>` : ""}
+      ${src ? `<div class="meta">${esc(src)}</div>` : ""}
       <div class="acts">
         ${btns}
         <button class="btn" data-act="coms">Comentarios (${cs.length})</button>
@@ -606,6 +656,7 @@ function setKind(){
   $("#dFile").required = !l; $("#dLink").required = l;
 }
 document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = setKind);
+$("#addToggle").onclick = () => { const c = $("#addCard"); c.hidden = !c.hidden; $("#addToggle").textContent = c.hidden ? "＋ Agregar documento o enlace" : "Cerrar"; };
 for (const t of TEAM) $("#teamList").append(new Option(t.n));
 $("#dAutor").value = me;
 
